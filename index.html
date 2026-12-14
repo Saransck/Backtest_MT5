@@ -171,6 +171,7 @@
           <button onclick="setEaFilter('pair')" id="ea-tab-pair" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR</button>
           <button onclick="setEaFilter('combo')" id="ea-tab-combo" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR+อื่น</button>
           <button onclick="setEaFilter('dg')" id="ea-tab-dg" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">DynamicGrid</button>
+          <button onclick="setEaFilter('hg')" id="ea-tab-hg" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">HyperGrid</button>
           <button onclick="setEaFilter('amber')" id="ea-tab-amber" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">Amber</button>
           <button onclick="setEaFilter('aq')" id="ea-tab-aq" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">AQ</button>
           <button onclick="setEaFilter('gr')" id="ea-tab-gr" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">GR</button>
@@ -449,6 +450,7 @@
       sb:   { label: 'SB',     cls: 'bg-sky-50 text-sky-700 border-sky-200' },
       sfr:  { label: 'SFR',    cls: 'bg-violet-50 text-violet-700 border-violet-200' },
       dg:   { label: 'DG',     cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+      hg:   { label: 'HG',     cls: 'bg-pink-50 text-pink-700 border-pink-300' },
       amber: { label: 'Amber', cls: 'bg-orange-50 text-orange-700 border-orange-300' },
       aq:    { label: 'AQ', cls: 'bg-violet-50 text-violet-700 border-violet-300' },
       gr:    { label: 'GR', cls: 'bg-yellow-50 text-yellow-800 border-yellow-300' },
@@ -616,6 +618,7 @@
       if (key.includes('_sb21_') || key.includes('_sbs01_') || ver === 'sb2.1' || name.includes('sb2.1') || name.includes('sbs01') || name.includes('swingbreaker')) return 'sb';
       if (key.includes('_sfr') || ver.startsWith('sfr') || name.includes('sfr') || name.includes('swingfrontrun')) return 'sfr';
       if (key.includes('ambergrid') || ver.includes('ambergrid') || name.includes('ambergrid')) return 'amber';
+      if (key.includes('_hg_') || vn.includes('hypergrid')) return 'hg';
       return 'dg';
     }
 
@@ -1139,14 +1142,14 @@
       }
 
       const curPool = currentCurrency === 'all' ? symPool : symPool.filter(k => getCapGroup(appData[k]) === currentCurrency);
-      const cnt = { all: curPool.length, pair: 0, combo: 0, dg: 0, amber: 0, aq: 0, gr: 0, lb: 0, gc: 0, fb: 0 };
+      const cnt = { all: curPool.length, pair: 0, combo: 0, dg: 0, hg: 0, amber: 0, aq: 0, gr: 0, lb: 0, gc: 0, fb: 0 };
       curPool.forEach(k => {
         const fam = getEaFamily(k, appData[k]);
         if (cnt[fam] !== undefined) cnt[fam]++;
       });
 
-      const eaNames = { all: `ทั้งหมด`, pair: `SB+SFR`, combo: `SB+SFR+อื่น`, dg: `DG`, amber: `Amber`, aq: `AQ`, gr: `GR`, lb: `LB`, gc: `GC`, fb: `FB` };
-      ['all', 'pair', 'combo', 'dg', 'amber', 'aq', 'gr', 'lb', 'gc', 'fb'].forEach(f => {
+      const eaNames = { all: `ทั้งหมด`, pair: `SB+SFR`, combo: `SB+SFR+อื่น`, dg: `DG`, hg: `HG`, amber: `Amber`, aq: `AQ`, gr: `GR`, lb: `LB`, gc: `GC`, fb: `FB` };
+      ['all', 'pair', 'combo', 'dg', 'hg', 'amber', 'aq', 'gr', 'lb', 'gc', 'fb'].forEach(f => {
         const el = document.getElementById('ea-tab-' + f);
         if (!el) return;
         el.textContent = `${eaNames[f]} (${cnt[f]})`;
@@ -1751,7 +1754,7 @@
       const winGrid = document.getElementById('winner-cards-grid');
       if (winGrid) {
         winGrid.innerHTML = '';
-        ['pair', 'combo', 'sb', 'sfr', 'dg', 'amber', 'aq', 'gr', 'lb', 'gc'].forEach(fam => {
+        ['pair', 'combo', 'sb', 'sfr', 'dg', 'hg', 'amber', 'aq', 'gr', 'lb', 'gc'].forEach(fam => {
           const pool = baseModeKeys.filter(k => getEaFamily(k, appData[k]) === fam);
           const safePool = pool.filter(k => appData[k].status === 'RUNNING');
           const bestKey = (safePool.length ? safePool : pool).sort((a, b) => toUscEquiv(appData[b].net_profit, appData[b]) - toUscEquiv(appData[a].net_profit, appData[a]))[0];
