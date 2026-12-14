@@ -1,0 +1,1947 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>XAUUSD.pc Backtest Desk — SB • SFR • DG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --paper: #F3F5F8;
+      --surface: #FFFFFF;
+      --border: #DDE3EC;
+      --ink: #0F172A;
+      --muted: #475569;
+      --accent: #1D4ED8;
+      --profit: #047857;
+      --loss: #BE123C;
+    }
+    body {
+      font-family: 'Anuphan', 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .thin-scroll::-webkit-scrollbar { height: 6px; width: 6px; }
+    .thin-scroll::-webkit-scrollbar-track { background: #F1F5F9; border-radius: 99px; }
+    .thin-scroll::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 99px; }
+    .thin-scroll::-webkit-scrollbar-thumb:hover { background: #94A3B8; }
+
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 2px solid #1D4ED8;
+      outline-offset: 2px;
+    }
+
+    .explorer-row {
+      border-left: 3px solid transparent;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+    }
+    .explorer-row:hover {
+      background-color: #F8FAFC;
+    }
+    .explorer-row.is-active {
+      background-color: #EFF6FF;
+      border-left-color: #1D4ED8;
+    }
+
+    .cal-cell {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+    .cal-cell:hover { border-color: #1D4ED8; background: #F8FAFC; }
+    .cal-cell.cell-profit { background: #F0FDF4; border-color: #BBF7D0; }
+    .cal-cell.cell-loss { background: #FFF1F2; border-color: #FECDD3; }
+    .cal-cell.cell-stopout { border: 2px solid #BE123C !important; background: #FFE4E6 !important; }
+    .cal-cell.cell-snap { border: 2px solid #1D4ED8 !important; background: #EFF6FF !important; }
+    .cal-week-cell { background: #F8FAFC; border: 1px solid #CBD5E1; border-radius: 10px; }
+
+    .month-pill.is-active {
+      background: #1D4ED8 !important;
+      color: #FFFFFF !important;
+      border-color: #1E40AF !important;
+    }
+    .month-pill.is-active .pill-pnl {
+      background: rgba(255, 255, 255, 0.22) !important;
+      color: #FFFFFF !important;
+    }
+
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: #1D4ED8; background: #E2E8F0; }
+
+    .mobile-safe-nav { padding-bottom: max(0.375rem, env(safe-area-inset-bottom)); }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body class="pb-20 md:pb-8">
+
+  <!-- STICKY TOP BAR -->
+  <header class="sticky top-0 z-30 bg-white border-b border-[#DDE3EC]">
+    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+      <!-- Brand + Live Sync -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center font-bold text-[11px] tracking-wider mono shrink-0">
+          XAU
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm font-bold text-slate-900 tracking-tight truncate">Backtest Desk</h1>
+            <div class="inline-flex items-center gap-1.5 bg-emerald-50 border border-emerald-200 text-emerald-800 px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+              <span id="live-status-label">Live Sync</span>
+              <span id="live-time-label" class="text-[10px] mono text-emerald-700/80 hidden sm:inline"></span>
+            </div>
+          </div>
+          <p class="hidden sm:block text-[11px] text-slate-500">Tickmill XAUUSD ($100 USD) &amp; Axi XAUUSD.c (10,000 / 20,000 USC) • 2026 Pure Real Ticks (Model=4)</p>
+        </div>
+      </div>
+
+      <!-- Primary Mode Switcher -->
+      <div class="bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] flex items-center gap-1 order-3 md:order-2 w-full md:w-auto justify-center">
+        <button onclick="setMode('long_run')" id="mode-btn-long_run" class="flex-1 md:flex-initial px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+          🚀 รันยาว (<span id="count-long_run">0</span>)
+        </button>
+        <button onclick="setMode('monthly_reset')" id="mode-btn-monthly_reset" class="flex-1 md:flex-initial px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer whitespace-nowrap">
+          💸 รีเซ็ตทุกเดือน (<span id="count-monthly_reset">0</span>)
+        </button>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex items-center gap-2 order-2 md:order-3 shrink-0">
+        <!-- THB / Raw Currency Display Switcher -->
+        <div class="bg-[#F3F5F8] p-0.5 rounded-lg border border-[#DDE3EC] flex items-center gap-0.5">
+          <button onclick="setThbMode(true)" id="disp-btn-thb" class="px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer whitespace-nowrap">฿ บาท</button>
+          <button onclick="setThbMode(false)" id="disp-btn-raw" class="px-2 py-1 rounded-md text-[11px] font-medium transition cursor-pointer whitespace-nowrap">USD/USC</button>
+          <span id="bt-fx-badge" class="hidden sm:inline px-1.5 text-[10px] mono font-semibold text-slate-500 border-l border-[#DDE3EC]" title="อัตราแลกเปลี่ยนสด USD/THB">1$=34.01฿</span>
+        </div>
+        <button onclick="triggerManualSync()" title="ซิงค์ข้อมูลล่าสุด" class="px-2.5 py-1.5 rounded-lg bg-white hover:bg-slate-50 border border-[#DDE3EC] text-xs font-semibold text-slate-700 transition cursor-pointer inline-flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+          <span class="hidden sm:inline">ซิงค์</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2-COLUMN SPLIT WORKBENCH -->
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 pt-4 grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 items-start">
+
+    <!-- LEFT RAIL: STRATEGY EXPLORER -->
+    <aside id="explorer-rail" class="panel overflow-hidden flex flex-col lg:sticky lg:top-[68px] lg:max-h-[calc(100vh-84px)]">
+      <div class="p-3 border-b border-[#DDE3EC] space-y-2.5 bg-white">
+        <!-- Symbol / Broker Filter -->
+        <div id="symbol-filter-bar" class="grid grid-cols-3 gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-[10.5px]">
+          <button onclick="setSymbolFilter('all')" id="sym-tab-all" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">ทุกกราฟ</button>
+          <button onclick="setSymbolFilter('xauusd')" id="sym-tab-xauusd" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">XAUUSD</button>
+          <button onclick="setSymbolFilter('xauusd_c')" id="sym-tab-xauusd_c" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">XAUUSD.c</button>
+        </div>
+
+        <!-- Tester Delay Filter -->
+        <div id="delay-filter-bar" style="display:none" class="grid grid-cols-3 gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-[11px]">
+          <button onclick="setDelayFilter('all')" id="delay-tab-all" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">ทุก Delay</button>
+          <button onclick="setDelayFilter('base')" id="delay-tab-base" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">200/250ms</button>
+          <button onclick="setDelayFilter('1000')" id="delay-tab-1000" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">⏱ 1000ms</button>
+        </div>
+
+        <!-- Account / Currency Filter -->
+        <div id="currency-filter-bar" class="flex flex-wrap gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-[11px]"></div>
+
+        <!-- EA Family Tabs -->
+        <div id="ea-family-bar" class="grid grid-cols-5 gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-[11px]">
+          <button onclick="setEaFilter('all')" id="ea-tab-all" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">ทั้งหมด</button>
+          <button onclick="setEaFilter('pair')" id="ea-tab-pair" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR</button>
+          <button onclick="setEaFilter('combo')" id="ea-tab-combo" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR+อื่น</button>
+          <button onclick="setEaFilter('dg')" id="ea-tab-dg" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">DynamicGrid</button>
+          <button onclick="setEaFilter('amber')" id="ea-tab-amber" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">Amber</button>
+          <button onclick="setEaFilter('aq')" id="ea-tab-aq" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">AQ</button>
+          <button onclick="setEaFilter('gr')" id="ea-tab-gr" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">GR</button>
+          <button onclick="setEaFilter('lb')" id="ea-tab-lb" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">LB</button>
+          <button onclick="setEaFilter('gc')" id="ea-tab-gc" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">GC</button>
+          <button onclick="setEaFilter('fb')" id="ea-tab-fb" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">FB</button>
+        </div>
+
+        <!-- Search + Sort + Safe -->
+        <div class="flex items-center gap-1.5">
+          <div class="relative flex-1 min-w-0">
+            <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input id="search-input" type="search" oninput="onFilterChange()" placeholder="ค้นหาชื่อชุด / EA..." class="w-full text-xs bg-[#F8FAFC] border border-[#DDE3EC] rounded-lg pl-8 pr-2.5 py-1.5 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-[#1D4ED8]" />
+          </div>
+          <select id="sort-select" onchange="onFilterChange()" title="เรียงลำดับ" class="text-[11px] font-semibold bg-[#F8FAFC] border border-[#DDE3EC] rounded-lg px-2 py-1.5 text-slate-700 cursor-pointer shrink-0">
+            <option value="recommended">แนะนำ</option>
+            <option value="profit_desc">กำไรสูงสุด</option>
+            <option value="dd_asc">EqDD ต่ำสุด</option>
+            <option value="win_desc">วันเขียวสูงสุด</option>
+          </select>
+        </div>
+
+        <!-- Real-Ticks Lock Badge + Safe Toggle -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="px-2 py-0.5 rounded text-[11px] font-semibold border bg-emerald-50 text-emerald-700 border-emerald-200">✓ 2026 Real Ticks (Model=4)</span>
+          <button onclick="toggleSafeOnly()" id="safe-only-btn" class="px-2 py-0.5 rounded text-[11px] font-semibold border cursor-pointer transition ml-auto">
+            เฉพาะที่รอด
+          </button>
+        </div>
+      </div>
+
+      <!-- List Count Header -->
+      <div class="px-3 py-1.5 bg-[#F8FAFC] border-b border-[#DDE3EC] flex items-center justify-between text-[11px] text-slate-500">
+        <span>รายการชุดทดสอบ</span>
+        <span id="explorer-count-label" class="mono font-semibold text-slate-700">0 ชุด</span>
+      </div>
+
+      <!-- Scrollable List -->
+      <div id="explorer-list" class="overflow-y-auto thin-scroll divide-y divide-slate-100 max-h-[420px] lg:max-h-none flex-1"></div>
+    </aside>
+
+    <!-- RIGHT MAIN WORKSPACE -->
+    <main id="workspace-anchor" class="min-w-0 space-y-3.5">
+
+      <!-- Workspace Tab Switcher -->
+      <div class="panel px-3.5 py-2 flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC]">
+          <button onclick="setWorkspaceTab('inspector')" id="ws-tab-inspector" class="px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer">
+            📅 เจาะลึกชุดที่เลือก
+          </button>
+          <button onclick="setWorkspaceTab('compare')" id="ws-tab-compare" class="px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer">
+            📊 ตารางเปรียบเทียบ (<span id="compare-tab-count">0</span>)
+          </button>
+        </div>
+        <div id="ws-active-summary" class="text-[11px] text-slate-500 mono hidden sm:block"></div>
+      </div>
+
+      <!-- VIEW A: INSPECTOR WORKSPACE -->
+      <div id="workspace-inspector" class="space-y-3.5">
+
+        <!-- Strategy Header + KPI Strip + Balance Curve -->
+        <section class="panel p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3.5 border-b border-[#DDE3EC]">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="insp-ea-badge"></span>
+                <span id="insp-horizon-badge" class="px-2 py-0.5 rounded text-[11px] font-semibold mono bg-slate-100 text-slate-700 border border-slate-200"></span>
+                <span id="insp-status-pill" class="px-2 py-0.5 rounded-full text-[11px] font-semibold"></span>
+                <span id="insp-live-tag" class="hidden px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-600 text-white">กำลังรันจริง #75001165</span>
+              </div>
+              <h2 id="insp-title" class="text-base sm:text-lg font-bold text-slate-900 leading-snug">-</h2>
+              <p id="insp-subtitle" class="text-xs text-slate-600"></p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button id="twin-btn" onclick="openTwin()" class="hidden px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5"></button>
+              <button onclick="copySetFilename()" class="px-3 py-1.5 rounded-lg bg-[#F8FAFC] hover:bg-slate-100 border border-[#DDE3EC] text-xs font-semibold text-slate-700 transition cursor-pointer inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span id="copy-set-label" class="mono max-w-[180px] truncate">คัดลอก .set</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- 4-Cell Unified KPI Strip -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 border border-[#DDE3EC] rounded-xl overflow-hidden divide-y lg:divide-y-0 lg:divide-x divide-[#DDE3EC] bg-[#FAFBFD]">
+            <div class="p-3.5">
+              <div class="text-[11px] font-semibold text-slate-500">กำไรสุทธิ (Net Profit)</div>
+              <div id="kpi-net" class="text-lg sm:text-xl font-bold mono mt-1">-</div>
+              <div id="kpi-net-sub" class="text-[11px] text-slate-500 mono mt-0.5">-</div>
+            </div>
+            <div class="p-3.5 border-l lg:border-l-0 border-[#DDE3EC]">
+              <div class="text-[11px] font-semibold text-slate-500">Max Drawdown</div>
+              <div id="kpi-dd" class="text-lg sm:text-xl font-bold mono mt-1 text-slate-900">-</div>
+              <div id="kpi-dd-sub" class="text-[11px] text-slate-500 mono mt-0.5">-</div>
+            </div>
+            <div class="p-3.5">
+              <div class="text-[11px] font-semibold text-slate-500">ผลงานรายสัปดาห์</div>
+              <div id="kpi-week" class="text-lg sm:text-xl font-bold mono mt-1 text-slate-900">-</div>
+              <div id="kpi-week-sub" class="text-[11px] text-slate-500 mono mt-0.5">-</div>
+            </div>
+            <div class="p-3.5 border-l lg:border-l-0 border-[#DDE3EC]">
+              <div class="text-[11px] font-semibold text-slate-500">อัตราวันเขียว</div>
+              <div id="kpi-win" class="text-lg sm:text-xl font-bold mono mt-1 text-slate-900">-</div>
+              <div id="kpi-win-sub" class="text-[11px] text-slate-500 mono mt-0.5">-</div>
+            </div>
+          </div>
+
+          <!-- Balance Curve -->
+          <div class="bg-[#FAFBFD] border border-[#DDE3EC] rounded-xl p-3">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-xs font-bold text-slate-800">กราฟการเติบโตของพอร์ต (Balance Curve)</span>
+              <span id="chart-roi-badge" class="text-xs font-bold mono">-</span>
+            </div>
+            <div id="balance-chart-container" class="w-full h-[115px]"></div>
+          </div>
+        </section>
+
+        <!-- Daily EqDD Calendar Panel -->
+        <section class="panel p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-[#DDE3EC] gap-2.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <button onclick="prevMonth()" title="เดือนก่อนหน้า (←)" class="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#DDE3EC] text-slate-700 hover:border-[#1D4ED8] hover:text-[#1D4ED8] flex items-center justify-center font-bold text-base cursor-pointer">‹</button>
+              <h3 id="cal-title" class="text-sm sm:text-base font-bold text-slate-900 mono min-w-[125px] text-center">-</h3>
+              <select id="select-month" onchange="changeMonth(this.value)" class="text-xs font-semibold bg-[#F8FAFC] border border-[#DDE3EC] rounded-lg px-2.5 py-1.5 text-slate-800 cursor-pointer"></select>
+              <button onclick="nextMonth()" title="เดือนถัดไป (→)" class="w-8 h-8 rounded-lg bg-[#F8FAFC] border border-[#DDE3EC] text-slate-700 hover:border-[#1D4ED8] hover:text-[#1D4ED8] flex items-center justify-center font-bold text-base cursor-pointer">›</button>
+            </div>
+
+            <div class="flex items-center gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-xs font-semibold self-start sm:self-auto">
+              <button onclick="setViewMode('month')" id="tab-view-month" class="px-3 py-1 rounded-md transition cursor-pointer">รายเดือน</button>
+              <button onclick="setViewMode('year')" id="tab-view-year" class="px-3 py-1 rounded-md transition cursor-pointer">ภาพรวมทุกเดือน</button>
+              <button onclick="setViewMode('stats')" id="tab-view-stats" class="px-3 py-1 rounded-md transition cursor-pointer">สถิติเจาะลึก</button>
+            </div>
+          </div>
+
+          <div id="month-pills-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar flex-nowrap md:flex-wrap pb-1"></div>
+          <div id="cal-subline" class="text-xs font-medium text-slate-600 bg-[#F8FAFC] px-3 py-2 rounded-lg border border-[#DDE3EC] flex items-center gap-2 flex-wrap"></div>
+
+          <div id="cal-day-detail" class="hidden p-3 rounded-lg border border-amber-300 bg-amber-50 text-xs text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div id="cal-day-detail-content" class="flex items-center gap-2.5 flex-wrap"></div>
+            <button onclick="closeDayDetail()" class="self-end sm:self-auto text-xs font-semibold px-2.5 py-1 rounded-md bg-white border border-amber-300 text-amber-800 hover:bg-amber-100 cursor-pointer">ปิด</button>
+          </div>
+
+          <div id="view-container-month" class="space-y-1.5">
+            <div class="sm:hidden text-[11px] text-slate-500 text-right">← เลื่อนซ้าย-ขวาดูครบ จ.–ศ. →</div>
+            <div class="overflow-x-auto thin-scroll pb-1">
+              <div class="min-w-[540px] space-y-1.5">
+                <div class="grid grid-cols-6 gap-1.5 text-center text-[11px] font-semibold text-slate-500 py-1 border-b border-[#DDE3EC]">
+                  <div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div>
+                  <div class="text-[#1D4ED8]">Week Total</div>
+                </div>
+                <div id="calendar-rows-container" class="space-y-1.5"></div>
+              </div>
+            </div>
+          </div>
+
+          <div id="view-container-year" class="hidden space-y-3">
+            <div class="text-xs font-semibold text-slate-500 flex items-center justify-between">
+              <span>คลิกที่การ์ดเดือนเพื่อเจาะดูปฏิทินรายวัน</span>
+              <span id="year-total-badge" class="mono font-bold"></span>
+            </div>
+            <div id="year-grid-container" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5"></div>
+          </div>
+
+          <div id="view-container-stats" class="hidden space-y-3">
+            <div id="stats-view-content" class="text-xs"></div>
+          </div>
+
+          <div class="pt-3 border-t border-[#DDE3EC] flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-2">
+            <div class="flex items-center gap-3 flex-wrap mono">
+              <span>Deposit: <strong id="foot-dep" class="text-slate-900">-</strong></span>
+              <span>•</span>
+              <span>Final: <strong id="foot-bal" class="text-slate-900">-</strong></span>
+              <span>•</span>
+              <span>Trades: <strong id="foot-trades" class="text-slate-900">-</strong></span>
+              <span>•</span>
+              <span>Ticks: <strong id="foot-ticks" class="text-slate-600">-</strong></span>
+            </div>
+            <div class="hidden sm:block text-[11px] text-slate-400">
+              <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-semibold text-slate-700">←</kbd> <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-300 rounded text-[10px] font-semibold text-slate-700">→</kbd> เปลี่ยนเดือน
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- VIEW B: COMPARE WORKSPACE -->
+      <div id="workspace-compare" class="hidden space-y-3.5">
+        <!-- 4 EA Family Winner Cards -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3" id="winner-cards-grid"></section>
+
+        <!-- Unified Comparison Table -->
+        <section class="panel p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-[#DDE3EC]">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">ตารางเปรียบเทียบทุกชุดตามตัวกรอง</h2>
+              <p class="text-[11px] text-slate-500">คลิกหัวตารางเพื่อเรียงลำดับ • คลิกแถวเพื่อเปิดดูปฏิทินรายวันทันที</p>
+            </div>
+            <span id="compare-row-badge" class="text-xs font-semibold mono px-2.5 py-1 rounded-lg bg-[#F3F5F8] border border-[#DDE3EC] text-slate-700 self-start sm:self-auto">0 ชุด</span>
+          </div>
+
+          <div id="compare-mobile-list" class="md:hidden space-y-2"></div>
+
+          <div class="hidden md:block overflow-x-auto thin-scroll rounded-xl border border-[#DDE3EC]">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead class="bg-[#F8FAFC]">
+                <tr class="text-slate-600 text-[11px] font-semibold border-b border-[#DDE3EC]">
+                  <th class="py-2.5 px-3">ชุดทดสอบ</th>
+                  <th class="py-2.5 px-2.5 text-center">EA / ช่วง</th>
+                  <th class="py-2.5 px-3 text-right sortable" onclick="sortCompareTable('net_profit')">กำไรสุทธิ ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('net_pct')">ROI % ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('avg_week')">เฉลี่ย/สัปดาห์ ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('bal_dd')">Bal DD ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('eq_dd')">Eq DD ↕</th>
+                  <th class="py-2.5 px-2.5 text-center sortable" onclick="sortCompareTable('daily_win_pct')">วันเขียว ↕</th>
+                  <th class="py-2.5 px-3 text-center">สถานะ</th>
+                </tr>
+              </thead>
+              <tbody id="compare-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <nav class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#DDE3EC] px-2 pt-1.5 mobile-safe-nav">
+    <div class="grid grid-cols-3 gap-1 max-w-md mx-auto text-[11px] font-semibold text-slate-600">
+      <button onclick="document.getElementById('explorer-rail').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
+        <span>เลือกชุด</span>
+      </button>
+      <button onclick="setWorkspaceTab('inspector'); document.getElementById('workspace-anchor').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
+        <span>ปฏิทิน</span>
+      </button>
+      <button onclick="setWorkspaceTab('compare'); document.getElementById('workspace-anchor').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
+        <span>ตาราง</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- TOAST -->
+  <div id="toast-notify" class="fixed bottom-16 md:bottom-5 right-4 z-50 translate-y-24 opacity-0 pointer-events-none transition-all duration-200 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs max-w-xs">
+    <div id="toast-title-text" class="font-bold"></div>
+    <div id="toast-msg-text" class="text-slate-300 mt-0.5 mono text-[11px] break-all"></div>
+  </div>
+
+  <script>
+    let appData = {};
+    let currentMode = 'monthly_reset';     // 'long_run' | 'monthly_reset'
+    let currentSymbol = 'all';             // 'all' | 'xauusd' | 'xauusd_c'
+    let currentCurrency = 'all';           // capital group: 'all' | 'USC' | 'USD100' | 'USD300' | ...
+    let currentEaFilter = 'all';           // 'all' | 'pair' | 'dg'
+    let currentDelay = '1000'; // only 1000 ms tests are kept (200/250 ms removed 2026-12-07)
+    let currentHorizon = 'all';
+    let safeOnly = false;
+    let currentSortBy = 'recommended';
+    let currentWorkspaceTab = 'inspector'; // 'inspector' | 'compare'
+    let compareSortKey = 'net_profit';
+    let compareSortDir = 'desc';
+    let showThb = localStorage.getItem('bt_show_thb') !== '0';
+    let fxUsdThb = 34.01;
+    let fxMetaText = 'Live';
+
+    let currentScenario = '';
+    let currentMonthKey = '';
+    let currentViewMode = 'month';
+    let selectedCalDate = null;
+    let currentVersion = 1;
+    let syncEventSource = null;
+
+    const MONTH_NAMES_EN = {
+      '01':'January','02':'February','03':'March','04':'April','05':'May','06':'June',
+      '07':'July','08':'August','09':'September','10':'October','11':'November','12':'December'
+    };
+
+    const EA_BADGES = {
+      pair: { label: 'SB+SFR', cls: 'bg-indigo-50 text-indigo-700 border-indigo-200' },
+      combo: { label: 'SB+SFR+', cls: 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-300' },
+      sb:   { label: 'SB',     cls: 'bg-sky-50 text-sky-700 border-sky-200' },
+      sfr:  { label: 'SFR',    cls: 'bg-violet-50 text-violet-700 border-violet-200' },
+      dg:   { label: 'DG',     cls: 'bg-amber-50 text-amber-800 border-amber-200' },
+      amber: { label: 'Amber', cls: 'bg-orange-50 text-orange-700 border-orange-300' },
+      aq:    { label: 'AQ', cls: 'bg-violet-50 text-violet-700 border-violet-300' },
+      gr:    { label: 'GR', cls: 'bg-yellow-50 text-yellow-800 border-yellow-300' },
+      lb:    { label: 'LB', cls: 'bg-teal-50 text-teal-700 border-teal-300' },
+      gc:    { label: 'GC', cls: 'bg-emerald-50 text-emerald-700 border-emerald-300' },
+      fb:    { label: 'FB', cls: 'bg-rose-50 text-rose-700 border-rose-300' }
+    };
+
+    function isLivePc(k, d) {
+      return Boolean((d && d.category === 'live_pc') || (k && k.startsWith('live_pc_')));
+    }
+
+    function isPlaoPc(k, d) {
+      return Boolean((d && d.category === 'plao_pc') || (k && k.startsWith('plao_2025_2026_')));
+    }
+
+    function isMonthlyReset(k, d) {
+      return Boolean((d && d.category === 'monthly_reset') || (!isLivePc(k, d) && !isPlaoPc(k, d) && k && (k.startsWith('mro_') || k.startsWith('swp_') || k.startsWith('surv_'))));
+    }
+
+    function getCurrency(d) {
+      return String((d && d.currency) || 'USC').toUpperCase();
+    }
+
+    // capital group for the rail filter: Axi USC accounts together, USD accounts by starting capital
+    function getCapGroup(d) {
+      if (getCurrency(d) !== 'USD') return 'USC';
+      const cap = Number((d && (d.capital || d.init_deposit)) || 100);
+      return 'USD' + Math.round(cap);
+    }
+
+    function toUscEquiv(val, d) {
+      const n = Number(val || 0);
+      return getCurrency(d) === 'USD' ? n * 100 : n;
+    }
+
+    function toRealUsd(val, d) {
+      const n = Number(val || 0);
+      return getCurrency(d) === 'USD' ? n : (n / 100.0);
+    }
+
+    function toDispVal(val, d) {
+      return showThb ? (toRealUsd(val, d) * fxUsdThb) : Number(val || 0);
+    }
+
+    function fmtMoney(val, d, dec) {
+      const v = toDispVal(val, d);
+      const cur = getCurrency(d);
+      if (showThb) {
+        const dd = dec !== undefined ? dec : (Math.abs(v) >= 1000 ? 0 : 2);
+        return (v < 0 ? '-' : '') + '฿' + fmtNum(Math.abs(v), dd);
+      }
+      const dd = dec !== undefined ? dec : (cur === 'USD' ? 2 : 0);
+      return `${fmtNum(v, dd)} ${cur}`;
+    }
+
+    function fmtMoneySigned(val, d, dec) {
+      const v = toDispVal(val, d);
+      const cur = getCurrency(d);
+      const sign = v >= 0 ? '+' : '-';
+      if (showThb) {
+        const dd = dec !== undefined ? dec : (Math.abs(v) >= 1000 ? 0 : 2);
+        return `${sign}฿${fmtNum(Math.abs(v), dd)}`;
+      }
+      const dd = dec !== undefined ? dec : (cur === 'USD' ? 2 : 0);
+      return `${sign}${fmtNum(Math.abs(v), dd)} ${cur}`;
+    }
+
+    function fmtMoneyCompact(val, d) {
+      const v = toDispVal(val, d);
+      const abs = Math.abs(v);
+      const sign = v >= 0 ? '+' : '-';
+      let body;
+      if (abs >= 1e6) body = (abs / 1e6).toFixed(2) + 'M';
+      else if (abs >= 1e4) body = (abs / 1e3).toFixed(1) + 'k';
+      else body = abs.toLocaleString('en-US', { maximumFractionDigits: showThb ? 0 : (getCurrency(d) === 'USD' ? 2 : 0) });
+      return showThb ? `${sign}฿${body}` : `${sign}${body} ${getCurrency(d)}`;
+    }
+
+    function fmtCellSigned(val, d) {
+      const v = toDispVal(val, d);
+      const sign = v >= 0 ? '+' : '-';
+      if (showThb) return `${sign}฿${fmtNum(Math.abs(v), Math.abs(v) >= 1000 ? 0 : 1)}`;
+      return fmtSigned(v, 2);
+    }
+
+    function updateThbButtons() {
+      const bT = document.getElementById('disp-btn-thb');
+      const bR = document.getElementById('disp-btn-raw');
+      if (bT) bT.className = showThb
+        ? 'px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer whitespace-nowrap bg-[#047857] text-white'
+        : 'px-2 py-1 rounded-md text-[11px] font-medium transition cursor-pointer whitespace-nowrap text-slate-600 hover:text-slate-900';
+      if (bR) bR.className = !showThb
+        ? 'px-2 py-1 rounded-md text-[11px] font-bold transition cursor-pointer whitespace-nowrap bg-[#1D4ED8] text-white'
+        : 'px-2 py-1 rounded-md text-[11px] font-medium transition cursor-pointer whitespace-nowrap text-slate-600 hover:text-slate-900';
+      const badge = document.getElementById('bt-fx-badge');
+      if (badge) {
+        badge.textContent = `1$=${fxUsdThb.toFixed(2)}฿`;
+        badge.title = `อัตราแลกเปลี่ยนสด USD/THB: ${fxUsdThb.toFixed(4)} (${fxMetaText})`;
+      }
+    }
+
+    function setThbMode(on) {
+      showThb = Boolean(on);
+      localStorage.setItem('bt_show_thb', showThb ? '1' : '0');
+      updateThbButtons();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+      else renderInspector();
+    }
+
+    async function fetchFxRate() {
+      try {
+        const r = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
+        if (!r.ok) return;
+        const j = await r.json();
+        if (j && j.rates && j.rates.THB && Number(j.rates.THB) > 10) {
+          fxUsdThb = Number(j.rates.THB);
+          fxMetaText = `ExchangeRate-API • ${new Date().toLocaleTimeString('th-TH')}`;
+          updateThbButtons();
+          if (showThb && Object.keys(appData).length > 0) {
+            renderExplorerList();
+            if (currentWorkspaceTab === 'compare') renderCompareView();
+            else renderInspector();
+          }
+        }
+      } catch {}
+    }
+
+    function getSymbolGroup(k, d) {
+      const key = String(k || '').toLowerCase();
+      const desc = String((d && d.desc) || '').toLowerCase();
+      if (key.includes('_axi_') || desc.includes('xauusd.c') || desc.includes('axi-us53')) return 'xauusd_c';
+      if (key.includes('tm100_') || desc.includes('tickmill')) return 'xauusd';
+      return 'xauusd_pc';
+    }
+
+    function getSymbolLabel(k, d) {
+      const g = getSymbolGroup(k, d);
+      if (g === 'xauusd_c') return 'XAUUSD.c';
+      if (g === 'xauusd') return 'XAUUSD';
+      return 'XAUUSD.pc';
+    }
+
+    function symBadgeHtml(k, d, extra) {
+      const g = getSymbolGroup(k, d), x = extra ? ' ' + extra : '';
+      if (g === 'xauusd_c') return `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-violet-50 text-violet-800 border border-violet-300${x}">XAUUSD.c</span>`;
+      if (g === 'xauusd') return `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-sky-50 text-sky-800 border border-sky-300${x}">XAUUSD</span>`;
+      return `<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold mono bg-slate-100 text-slate-600 border border-slate-300${x}">XAUUSD.pc</span>`;
+    }
+
+    function getEaFamily(k, d) {
+      const key = String(k || '').toLowerCase();
+      const ver = String((d && d.ea_version) || '').toLowerCase();
+      const name = String((d && d.name) || '').toLowerCase();
+      const vn = ver + ' ' + name;
+      // SB+SFR pair with extra EAs on the same account (key: ..._pair_..._plus_...)
+      if ((key.includes('pair') && key.includes('_plus_')) || key.includes('_tm_best')) return 'combo';
+      if (key.includes('aurumquartet') || vn.includes('aurum quartet')) return 'aq';
+      if (key.includes('goldrecoil') || vn.includes('gold recoil')) return 'gr';
+      if (key.includes('liqbreakout') || vn.includes('liquiditybreakout')) return 'lb';
+      if (key.includes('goldcompanion') || vn.includes('goldcompanion')) return 'gc';
+      if (key.includes('falsebreak') || vn.includes('falsebreak')) return 'fb';
+      if (key.includes('_pair_') || ver.includes('sb2.1 + sfr') || ver === 'safe_pc' || name.includes('pair') || name.includes('sb2.1 + sfr')) return 'pair';
+      if (key.includes('_sb21_') || key.includes('_sbs01_') || ver === 'sb2.1' || name.includes('sb2.1') || name.includes('sbs01') || name.includes('swingbreaker')) return 'sb';
+      if (key.includes('_sfr') || ver.startsWith('sfr') || name.includes('sfr') || name.includes('swingfrontrun')) return 'sfr';
+      if (key.includes('ambergrid') || ver.includes('ambergrid') || name.includes('ambergrid')) return 'amber';
+      return 'dg';
+    }
+
+    function getHorizonTag(k, d) {
+      const key = String(k || '').toLowerCase();
+      if (isMonthlyReset(k, d)) {
+        const tm = Number((d && d.total_months) || (d && d.months ? d.months.length : 11));
+        return (tm >= 20 || key.includes('_23m')) ? '23m_mro' : '11m_mro';
+      }
+      const len = (d && d.months) ? d.months.length : 0;
+      if (/_2026_rt(_d\d+)?$/.test(key)) return '2026_rt';
+      if (len > 12 || key.includes('2025_2026') || key.includes('23m') || key.includes('zerored')) return '23m';
+      return '12m_2025';
+    }
+
+    function getHorizonLabel(hz) {
+      if (hz === '2026_rt') return '2026 RT';
+      if (hz === '23m') return '23M (25–26)';
+      if (hz === '12m_2025') return '12M 2025';
+      if (hz === '23m_mro') return '23M ถอนสิ้นเดือน';
+      return '12M ถอนสิ้นเดือน (2026 RT)';
+    }
+
+    // Tester delay: keys ending in _d<ms> are re-runs at that delay; others are the original suites
+    // (Tickmill 200ms, Axi 250ms).
+    function getDelaySuffixMs(k) {
+      const m = String(k || '').match(/_d(\d+)$/);
+      return m ? Number(m[1]) : 0;
+    }
+
+    function getDelayMs(k, d) {
+      const sfx = getDelaySuffixMs(k);
+      if (sfx) return sfx;
+      return getSymbolGroup(k, d) === 'xauusd_c' ? 250 : 200;
+    }
+
+    function matchesDelay(k, d) {
+      if (currentDelay === 'all') return true;
+      if (currentDelay === 'base') return getDelaySuffixMs(k) === 0;
+      return getDelaySuffixMs(k) === Number(currentDelay);
+    }
+
+    function isCurrentlyLiveOnAccount(k) {
+      // The live account runs the 200ms-tested set; delay re-runs are what-if tests, not the live entry.
+      return String(k || '').includes('tm100_sfr_t04_b03') && getDelaySuffixMs(k) === 0;
+    }
+
+    function formatScenarioMeta(k, d) {
+      const key = String(k || '');
+      const fam = getEaFamily(k, d);
+      const hz = getHorizonTag(k, d);
+      const raw = String((d && d.name) || key);
+      let title = '';
+      let subtitle = '';
+
+      if (key.includes('tm100_sfr_t04_b03')) {
+        title = 'Tickmill $100: Lean DL15 + SFR LegB 0.3';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SB DL15% + SFR B0.3 D1.6 M75';
+      } else if (key.includes('tm100_sfr_t12_combo')) {
+        title = 'Tickmill $100: Lean DL15 + SFR Combo R4';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SB DL15% + SFR R4% D1.8 Reg35/50';
+      } else if (key.includes('tm100_sfr_t06_loose')) {
+        title = 'Tickmill $100: Lean DL15 + SFR Loose Trail';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SB DL15% + SFR TrailMode=0';
+      } else if (key.includes('tm100_sfr_t02_r50')) {
+        title = 'Tickmill $100: Lean DL15 + SFR R5.0 M85';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SB DL15% + SFR Risk 5% Margin 85%';
+      } else if (key.includes('axiopt_')) {
+        const dep = Number((d && d.init_deposit) || 10000);
+        title = raw.replace(/\s*\([^)]*(?:USC|USD)[^)]*\)\s*$/i, '').trim();
+        subtitle = `Axi-US53 • ${dep.toLocaleString('en-US')} USC • 1:500 • 1000ms • ` +
+          (String((d && d.set_file) || '').split('/').pop() || 'Axi OPT');
+      } else if (key.includes('axi_th165_')) {
+        const lev = key.includes('_500') ? '1:500' : '1:1000';
+        const isIkkyu = key.includes('_ikkyu_');
+        title = `Axi XAUUSD.c: Dynamic 16.5 ${isIkkyu ? 'Ikkyu PDF' : 'Safe BB'} (${lev})`;
+        subtitle = `Axi-US53 • 10,000 USC • ${lev} • 250ms • ${isIkkyu ? 'Ikkyu PDF (BB on, Pending 250)' : 'V 16.5 safe BB.set'}`;
+      } else if (key.includes('axi_dg95_1000')) {
+        title = 'Axi XAUUSD.c: Dynamic 9.5fix (1:1000)';
+        subtitle = 'Axi-US53 • 10,000 USC • 1:1000 • 250ms • k-vps 9.5fix 1000cent.set';
+      } else if (key.includes('axi_dg95_500')) {
+        title = 'Axi XAUUSD.c: Dynamic 9.5fix (1:500)';
+        subtitle = 'Axi-US53 • 10,000 USC • 1:500 • 250ms • k-vps 9.5fix 1000cent.set';
+      } else if (key.includes('axi_th15_1000')) {
+        title = 'Axi XAUUSD.c: Dynamic TH15 (1:1000)';
+        subtitle = 'Axi-US53 • 10,000 USC • 1:1000 • 250ms • k-vps 1000daily_v15.set';
+      } else if (key.includes('axi_th15_500')) {
+        title = 'Axi XAUUSD.c: Dynamic TH15 (1:500)';
+        subtitle = 'Axi-US53 • 10,000 USC • 1:500 • 250ms • k-vps 1000daily_v15.set';
+      } else if (key.includes('tm100_lean_nodl')) {
+        title = 'Tickmill $100: Lean H1+ACD (No DL 0%)';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SB DL=0% OFF + SFR ACD R3%';
+      } else if (key.includes('tm100_lean_dl15')) {
+        title = 'Tickmill $100: Lean H1+ACD (DL 15%)';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SB DL=15% + SFR ACD R3%';
+      } else if (key.includes('tm100_lean_dl20')) {
+        title = 'Tickmill $100: Lean H1+ACD (DL 20%)';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SB DL=20% + SFR ACD R3%';
+      } else if (key.includes('tm100_v2mp_nodl')) {
+        title = 'Tickmill $100: V2 Max Profit (No DL 0%)';
+        subtitle = 'Tickmill XAUUSD • 1:1000 • 200ms • SBV2_07 DL=0% + SFRV2_05';
+      } else if (key.includes('tm100_v2_maxprofit')) {
+        title = 'Tickmill $100: V2 Max Profit';
+        subtitle = 'Tickmill-Live02 XAUUSD • 1:1000 • 200ms • SBV2_07 + SFRV2_05';
+      } else if (key.includes('tm100_v2_balanced')) {
+        title = 'Tickmill $100: V2 Balanced';
+        subtitle = 'Tickmill-Live02 XAUUSD • 1:1000 • 200ms • SBV2_08 + SFR28_C07';
+      } else if (key.includes('tm100_fix001_acd')) {
+        title = 'Tickmill $100: Fix 0.01 (H1 + ACD)';
+        subtitle = 'Tickmill-Live02 XAUUSD • 1:1000 • 200ms • SB/SFR Fix 0.01';
+      } else if (key.includes('tm100_lean_h1_acd')) {
+        title = 'Tickmill $100: Lean H1+ACD (R3%)';
+        subtitle = 'Tickmill-Live02 XAUUSD • 1:1000 • 200ms • SB H1 + SFR ACD R3%';
+      } else if (key.includes('usd100_v2_maxprofit')) {
+        title = '$100 USD: V2 Max Profit';
+        subtitle = 'SBV2_07 (M30=0.35 Sp0.45) + SFRV2_05 (R4% D1.6/B0.3) [$100 USD]';
+      } else if (key.includes('usd100_v2_balanced')) {
+        title = '$100 USD: V2 Balanced';
+        subtitle = 'SBV2_08 (R2.5% M30=0.3) + SFR28_C07 (R3%) [$100 USD]';
+      } else if (key.includes('usd100_fix001_acd')) {
+        title = '$100 USD: Fix 0.01 (H1 + ACD)';
+        subtitle = 'SB Fix 0.01 (M30 Off, DL10%) + SFR Fix 0.01 (No-B, CostLock+SpAdj) [$100 USD]';
+      } else if (key.includes('usd100_lean_h1_acd')) {
+        title = '$100 USD: Lean H1+ACD (R3%)';
+        subtitle = 'SB H1-Only (R3% DL8%) + SFR A1/C1/D1.5 (No-B, CostLock+SpAdj) [$100 USD]';
+      } else if (key.includes('pair_v2_balanced')) {
+        title = 'V2 Balanced Champion';
+        subtitle = 'SBV2_08 (R2.5% M30=0.3) + SFR28_C07 (R3.0%)';
+      } else if (key.includes('pair_v2_maxprofit')) {
+        title = 'V2 Max Profit Champion';
+        subtitle = 'SBV2_07 (M30=0.35 Sp0.45) + SFRV2_05 (R4% D1.6/B0.3)';
+      } else if (key.includes('pair_v2_lowdd')) {
+        title = 'V2 High-Calmar #2';
+        subtitle = 'SBV2_01 (M30=0.35) + SFRV2_05 (R4% D1.6/B0.3)';
+      } else if (key.includes('p10evo_balanced')) {
+        title = 'Pla-O P10-Evo Balanced';
+        subtitle = 'P10E08: CB 30% + CD 360m + Pos10 + Pct0.40%';
+      } else if (key.includes('p10evo_maxprofit')) {
+        title = 'Pla-O P10-Evo Max Profit';
+        subtitle = 'P10E09: CB 25% + CD 360m + NoMR + Pos10';
+      } else if (key.includes('p10evo_lowdd')) {
+        title = 'Pla-O P10-Evo Low-DD';
+        subtitle = 'P10E16: Pct0.50% + Pos8 + Cap0.05 + ExpRed15 + CB25';
+      } else if (key.includes('champ_balanced')) {
+        title = 'Balanced Champion';
+        subtitle = 'SB_LIVE + SFR28_C07 (Risk 2.5% / 3.0% + CostLock)';
+      } else if (key.includes('champ_maxprofit')) {
+        title = 'Max Profit Champion';
+        subtitle = 'SB_C04 + SFR28_C07 (Risk 3.0% / 3.0% + CostLock)';
+      } else if (key.includes('champ_lowdd')) {
+        title = 'Low-DD Safe Champion';
+        subtitle = 'SB_C03 + SFR28_C03 (Risk 1.5% / 2.0% + CostLock)';
+      } else if (key.startsWith('live_pc_pair_sfr28')) {
+        title = 'Live Baseline: SB2.1 + SFR2.8';
+        subtitle = 'ค่าเดิมพอร์ต #36946222 (อัปเกรด SFR2.8)';
+      } else if (key.startsWith('live_pc_pair_20')) {
+        title = 'Live เดิม: SB2.1 + SFR2.2';
+        subtitle = 'ค่าเดิมพอร์ต #36946222';
+      } else if (key === 'mro_pc_live_pair_2026') {
+        title = 'Live Baseline: SB2.1 + SFR2.8';
+        subtitle = 'ค่าเดิมพอร์ต #36946222';
+      } else if (key.startsWith('live_pc_sb21') || key === 'mro_pc_live_sb21_2026') {
+        title = 'Live SB2.1 เดี่ยว';
+        subtitle = 'Risk 2.5% • DL 6% • M30 0.75';
+      } else if (key.startsWith('live_pc_sfr22')) {
+        title = 'Live SFR2.2 เดี่ยว';
+        subtitle = 'Risk 2.5% • Tight Trail';
+      } else if (key.startsWith('live_pc_sfr28_legb05')) {
+        title = 'SFR2.8 ShareB=0.5';
+        subtitle = 'ลดน้ำหนัก Leg B เหลือครึ่งเดียว';
+      } else if (key.startsWith('live_pc_sfr28_loose_be')) {
+        title = 'SFR2.8 Loose + CostLock';
+        subtitle = 'Trailing Mode 0 + ล็อกต้นทุน';
+      } else if (key.startsWith('live_pc_sfr28') || key === 'mro_pc_sfr28_live_2026') {
+        title = 'Live SFR2.8 เดี่ยว';
+        subtitle = 'Risk 2.5% • Tight Trail';
+      } else if (key === 'mro_pc_sfr28_safe_be_2026') {
+        title = 'SFR2.8 Safe BE (Bal450)';
+        subtitle = 'BalPer001=450 • Tight + CostLock';
+      } else if (key.includes('sbs01_sfrs01')) {
+        title = 'Safe Pair: SBS01 + SFRS01';
+        subtitle = 'Fix 0.10 lot + Loose Trail';
+      } else if (key.includes('sbs01_sfrs04')) {
+        title = 'Safe Pair: SBS01 + SFRS04';
+        subtitle = 'Fix 0.10 + BalPer001=450 Loose';
+      } else if (key === 'mro_pc_sbs01_2026') {
+        title = 'Safe SB2.1 (SBS01)';
+        subtitle = 'Fix 0.10 lot • DL 5% • M30 0.35';
+      } else if (key === 'mro_pc_sfrs01_28_2026') {
+        title = 'Safe SFR2.8 (SFRS01)';
+        subtitle = 'Fix 0.10 lot • Loose Trail';
+      } else if (key === 'mro_pc_sfrs04_28_2026') {
+        title = 'Safe SFR2.8 (SFRS04)';
+        subtitle = 'BalPer001=450 • Loose Trail';
+      } else if (key.includes('ikkyu_v2')) {
+        title = 'Ikkyu V2 Strict (TH16.5)';
+        subtitle = 'Fib+DDDamp • ATR FastReact • DailyProfit 100';
+      } else if (key.includes('zerored_best')) {
+        title = 'Pla-O Zero-Red (Balanced)';
+        subtitle = 'S13: NetHedge25 + Cap 0.08';
+      } else if (key.includes('zerored_max_profit')) {
+        title = 'Pla-O Zero-Red (Max Profit)';
+        subtitle = 'S13: NetHedge25 + Cap 0.08';
+      } else if (key.includes('zerored_lowdd')) {
+        title = 'Pla-O Zero-Red (Low DD)';
+        subtitle = 'S14: NetHedge20 + Grid 550';
+      } else {
+        title = raw
+          .replace(/^[\p{Emoji_Presentation}\p{Extended_Pictographic}\s]+/u, '')
+          .replace(/\s*\([^)]*(?:USC|USD)[^)]*\)\s*$/i, '')
+          .replace(/^(Pla-O|TH17\.5|2025 \(12M\):|23M 2025-26:|2025 Ref:)\s*/i, '')
+          .trim();
+        if (fam === 'dg' && !title.toLowerCase().includes('pla-o')) title = 'Pla-O ' + title;
+        subtitle = String((d && d.set_file) || '').split('/').pop() || (d && d.ea_version) || 'TH17.5';
+      }
+
+      const delayMs = getDelayMs(k, d);
+      subtitle = String(subtitle).replace(/(200|250)ms/, `${delayMs}ms`);
+      if (getDelaySuffixMs(k)) title = `${title} ⏱${delayMs}ms`;
+
+      return {
+        title: title || key,
+        subtitle,
+        delayMs,
+        fam,
+        hz,
+        hzLabel: getHorizonLabel(hz),
+        isLiveNow: isCurrentlyLiveOnAccount(k)
+      };
+    }
+
+    function fmtNum(val, digits = 2) {
+      return Number(val || 0).toLocaleString('en-US', {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      });
+    }
+
+    function fmtSigned(val, digits = 2) {
+      const n = Number(val || 0);
+      return (n >= 0 ? '+' : '') + fmtNum(n, digits);
+    }
+
+    function fmtCompact(val) {
+      const n = Number(val || 0);
+      const sign = n >= 0 ? '+' : '-';
+      const abs = Math.abs(n);
+      if (abs >= 1e6) return sign + (abs / 1e6).toFixed(2) + 'M';
+      if (abs >= 1e5) return sign + (abs / 1e3).toFixed(1) + 'k';
+      return sign + Math.round(abs).toLocaleString('en-US');
+    }
+
+    function computeDerivedMetrics(d) {
+      const days = (d && d.all_days) || {};
+      const dayKeys = Object.keys(days).filter(k => k !== '2026.01.01').sort();
+      let greenDays = 0;
+      const weeklyMap = {};
+      dayKeys.forEach(dk => {
+        const p = Number(days[dk].profit || 0);
+        if (p > 0) greenDays++;
+        const parts = dk.split('.').map(Number);
+        if (parts.length === 3) {
+          const dt = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+          const dayNum = dt.getUTCDay() || 7;
+          dt.setUTCDate(dt.getUTCDate() + 4 - dayNum);
+          const yearStart = new Date(Date.UTC(dt.getUTCFullYear(), 0, 1));
+          const weekNo = Math.ceil((((dt - yearStart) / 86400000) + 1) / 7);
+          const wkKey = `${dt.getUTCFullYear()}-W${String(weekNo).padStart(2, '0')}`;
+          weeklyMap[wkKey] = (weeklyMap[wkKey] || 0) + p;
+        }
+      });
+      const wkVals = Object.values(weeklyMap);
+      const greenWksCount = wkVals.filter(v => v > 0).length;
+      const totalWks = wkVals.length;
+      const avgWeek = totalWks ? wkVals.reduce((a, b) => a + b, 0) / totalWks : 0;
+      const maxWeek = wkVals.length ? Math.max(...wkVals) : 0;
+      const totalDays = dayKeys.length;
+      const dailyWinPct = totalDays ? (greenDays / totalDays) * 100 : 0;
+      return {
+        totalDays, greenDays, dailyWinPct,
+        totalWks, greenWksCount, avgWeek, maxWeek,
+        init_deposit: Number((d && d.init_deposit) || 10000),
+        currency: (d && d.currency) || 'USC',
+        isSafe: d && d.status === 'RUNNING'
+      };
+    }
+
+    function getBaseModeKeys(mode) {
+      return getModeKeysAllDelays(mode).filter(k => matchesDelay(k, appData[k]));
+    }
+
+    function getModeKeysAllDelays(mode) {
+      return Object.keys(appData).filter(k => mode === 'monthly_reset' ? isMonthlyReset(k, appData[k]) : !isMonthlyReset(k, appData[k]));
+    }
+
+    function getFilteredKeys() {
+      const qEl = document.getElementById('search-input');
+      const query = qEl ? qEl.value.trim().toLowerCase() : '';
+      let keys = getBaseModeKeys(currentMode);
+
+      if (currentSymbol !== 'all') {
+        keys = keys.filter(k => getSymbolGroup(k, appData[k]) === currentSymbol);
+      }
+      if (currentCurrency !== 'all') {
+        keys = keys.filter(k => getCapGroup(appData[k]) === currentCurrency);
+      }
+      if (currentEaFilter !== 'all') {
+        keys = keys.filter(k => getEaFamily(k, appData[k]) === currentEaFilter);
+      }
+      if (currentHorizon !== 'all') {
+        keys = keys.filter(k => getHorizonTag(k, appData[k]) === currentHorizon);
+      }
+      if (safeOnly) {
+        keys = keys.filter(k => appData[k].status === 'RUNNING');
+      }
+      if (query) {
+        keys = keys.filter(k => {
+          const d = appData[k] || {};
+          const meta = formatScenarioMeta(k, d);
+          return k.toLowerCase().includes(query)
+            || (d.name || '').toLowerCase().includes(query)
+            || meta.title.toLowerCase().includes(query)
+            || meta.subtitle.toLowerCase().includes(query);
+        });
+      }
+
+      keys.sort((a, b) => {
+        const da = appData[a] || {};
+        const db = appData[b] || {};
+        if (currentSortBy === 'profit_desc') return toUscEquiv(db.net_profit, db) - toUscEquiv(da.net_profit, da);
+        if (currentSortBy === 'dd_asc') return Number(da.eq_dd ?? da.max_dd ?? 999) - Number(db.eq_dd ?? db.max_dd ?? 999);
+        if (currentSortBy === 'win_desc') return computeDerivedMetrics(db).dailyWinPct - computeDerivedMetrics(da).dailyWinPct;
+        // Recommended: Live > V2/USD100/TM100 MaxProfit > USD100/TM100/Champ > rest, then RUNNING, then USD-parity net_profit
+        const rank = (k) => isCurrentlyLiveOnAccount(k) ? 3 : ((k.includes('tm100_v2_maxprofit') || k.includes('usd100_v2_maxprofit') || k.includes('pair_v2_')) ? 2 : ((k.includes('tm100_') || k.includes('usd100_') || k.includes('champ_')) ? 1 : 0));
+        const la = rank(a);
+        const lb = rank(b);
+        if (lb !== la) return lb - la;
+        const sa = da.status === 'RUNNING' ? 1 : 0;
+        const sb = db.status === 'RUNNING' ? 1 : 0;
+        if (sb !== sa) return sb - sa;
+        return toUscEquiv(db.net_profit, db) - toUscEquiv(da.net_profit, da);
+      });
+      return keys;
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      currentHorizon = 'all';
+      renderHeaderCounts();
+      renderRailControls();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+      const filtered = getFilteredKeys();
+      if (filtered.length > 0 && !filtered.includes(currentScenario)) {
+        setScenario(filtered[0]);
+      }
+    }
+
+    function setSymbolFilter(sym) {
+      currentSymbol = sym;
+      if (sym === 'xauusd' && currentCurrency === 'USC') currentCurrency = 'all';
+      if (sym === 'xauusd_c' && currentCurrency.startsWith('USD')) currentCurrency = 'all';
+      renderRailControls();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+      const filtered = getFilteredKeys();
+      if (filtered.length > 0 && !filtered.includes(currentScenario)) {
+        setScenario(filtered[0]);
+      }
+    }
+
+    function setCurrencyFilter(cur) {
+      currentCurrency = cur;
+      if (cur === 'USC' && currentSymbol === 'xauusd') currentSymbol = 'all';
+      if (cur.startsWith('USD') && currentSymbol === 'xauusd_c') currentSymbol = 'all';
+      renderRailControls();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+      const filtered = getFilteredKeys();
+      if (filtered.length > 0 && !filtered.includes(currentScenario)) {
+        setScenario(filtered[0]);
+      }
+    }
+
+    function setEaFilter(fam) {
+      currentEaFilter = fam;
+      // A family with nothing in this tab (e.g. AmberGrid has only long runs): jump to the tab that has it.
+      if (fam !== 'all') {
+        const has = (mode) => getBaseModeKeys(mode).some(k => getEaFamily(k, appData[k]) === fam);
+        const other = currentMode === 'monthly_reset' ? 'long_run' : 'monthly_reset';
+        if (!has(currentMode) && has(other)) { setMode(other); return; }
+      }
+      renderRailControls();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+    }
+
+    function setDelayFilter(v) {
+      currentDelay = v;
+      localStorage.setItem('bt_delay_filter', v);
+      renderHeaderCounts();
+      renderRailControls();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+      const filtered = getFilteredKeys();
+      if (filtered.length > 0 && !filtered.includes(currentScenario)) {
+        setScenario(filtered[0]);
+      }
+    }
+
+    function setHorizonFilter(hz) {
+      currentHorizon = hz;
+      renderRailControls();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+    }
+
+    function toggleSafeOnly() {
+      safeOnly = !safeOnly;
+      renderRailControls();
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+    }
+
+    function onFilterChange() {
+      const sEl = document.getElementById('sort-select');
+      if (sEl) currentSortBy = sEl.value;
+      renderExplorerList();
+      if (currentWorkspaceTab === 'compare') renderCompareView();
+    }
+
+    function setWorkspaceTab(tab) {
+      currentWorkspaceTab = tab;
+      document.getElementById('workspace-inspector').classList.toggle('hidden', tab !== 'inspector');
+      document.getElementById('workspace-compare').classList.toggle('hidden', tab !== 'compare');
+      ['inspector', 'compare'].forEach(t => {
+        const b = document.getElementById('ws-tab-' + t);
+        if (!b) return;
+        b.className = (t === tab)
+          ? 'px-3 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer bg-[#1D4ED8] text-white'
+          : 'px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer text-slate-600 hover:text-slate-900';
+      });
+      if (tab === 'compare') renderCompareView();
+      else renderInspector();
+    }
+
+    function renderHeaderCounts() {
+      const longN = getBaseModeKeys('long_run').length;
+      const mroN = getBaseModeKeys('monthly_reset').length;
+      document.getElementById('count-long_run').textContent = longN;
+      document.getElementById('count-monthly_reset').textContent = mroN;
+
+      ['long_run', 'monthly_reset'].forEach(m => {
+        const b = document.getElementById('mode-btn-' + m);
+        if (!b) return;
+        b.className = (m === currentMode)
+          ? 'flex-1 md:flex-initial px-3 py-1.5 rounded-md text-xs font-bold transition cursor-pointer whitespace-nowrap bg-[#1D4ED8] text-white'
+          : 'flex-1 md:flex-initial px-3 py-1.5 rounded-md text-xs font-medium transition cursor-pointer whitespace-nowrap text-slate-600 hover:text-slate-900';
+      });
+    }
+
+    function renderRailControls() {
+      const allDelay = getModeKeysAllDelays(currentMode);
+      const dCnt = { all: allDelay.length, base: 0, '1000': 0 };
+      allDelay.forEach(k => {
+        const sfx = getDelaySuffixMs(k);
+        if (sfx === 0) dCnt.base++;
+        else if (dCnt[String(sfx)] !== undefined) dCnt[String(sfx)]++;
+      });
+      const dNames = { all: 'ทุก Delay', base: '200/250ms', '1000': '⏱ 1000ms' };
+      ['all', 'base', '1000'].forEach(v => {
+        const el = document.getElementById('delay-tab-' + v);
+        if (!el) return;
+        el.textContent = `${dNames[v]} (${dCnt[v] || 0})`;
+        el.className = (v === currentDelay)
+          ? 'py-1.5 px-1 rounded-md font-bold transition cursor-pointer text-center truncate bg-[#B45309] text-white'
+          : 'py-1.5 px-1 rounded-md font-medium transition cursor-pointer text-center truncate text-slate-600 hover:text-slate-900';
+      });
+
+      const base = getBaseModeKeys(currentMode);
+      const symCnt = { all: base.length, xauusd: 0, xauusd_c: 0 };
+      base.forEach(k => {
+        const g = getSymbolGroup(k, appData[k]);
+        if (symCnt[g] !== undefined) symCnt[g]++;
+      });
+
+      const symNames = { all: `ทุกกราฟ`, xauusd: `XAUUSD`, xauusd_c: `XAUUSD.c` };
+      ['all', 'xauusd', 'xauusd_c'].forEach(s => {
+        const el = document.getElementById('sym-tab-' + s);
+        if (!el) return;
+        el.textContent = `${symNames[s]} (${symCnt[s] || 0})`;
+        if (s === currentSymbol) {
+          el.className = (s === 'xauusd')
+            ? 'py-1.5 px-1 rounded-md font-bold transition cursor-pointer text-center truncate bg-[#0284C7] text-white'
+            : (s === 'xauusd_c'
+              ? 'py-1.5 px-1 rounded-md font-bold transition cursor-pointer text-center truncate bg-[#7C3AED] text-white'
+              : 'py-1.5 px-1 rounded-md font-bold transition cursor-pointer text-center truncate bg-[#1D4ED8] text-white');
+        } else {
+          el.className = 'py-1.5 px-1 rounded-md font-medium transition cursor-pointer text-center truncate text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      const symPool = currentSymbol === 'all' ? base : base.filter(k => getSymbolGroup(k, appData[k]) === currentSymbol);
+      const curCnt = { all: symPool.length };
+      symPool.forEach(k => { const g = getCapGroup(appData[k]); curCnt[g] = (curCnt[g] || 0) + 1; });
+      // AmberGrid's $2,000/$5,000/$10,000 capital tests get no button of their own (still listed under "ทุกทุน")
+      const HIDDEN_CAP_GROUPS = ['USD2000', 'USD5000', 'USD10000'];
+      const usdGroups = Object.keys(curCnt).filter(g => g.startsWith('USD') && !HIDDEN_CAP_GROUPS.includes(g))
+        .sort((a, b) => Number(a.slice(3)) - Number(b.slice(3)));
+      if (HIDDEN_CAP_GROUPS.includes(currentCurrency)) currentCurrency = 'all';
+      if (currentCurrency !== 'all' && !curCnt[currentCurrency]) currentCurrency = 'all';
+      const groups = ['all', ...usdGroups, ...(curCnt.USC ? ['USC'] : [])];
+      const capName = g => g === 'all' ? 'ทุกทุน' : g === 'USC' ? 'USC' : `💵 $${Number(g.slice(3)).toLocaleString('en-US')}`;
+      const bar = document.getElementById('currency-filter-bar');
+      if (bar) {
+        bar.innerHTML = groups.map(g => {
+          const on = g === currentCurrency;
+          const cls = on ? (g.startsWith('USD') ? 'bg-[#047857] text-white font-bold' : 'bg-[#1D4ED8] text-white font-bold')
+                         : 'text-slate-600 hover:text-slate-900 font-medium';
+          return `<button onclick="setCurrencyFilter('${g}')" id="cur-tab-${g}" class="flex-1 min-w-[64px] py-1.5 px-1.5 rounded-md transition cursor-pointer text-center truncate ${cls}">${capName(g)} (${curCnt[g] || 0})</button>`;
+        }).join('');
+      }
+
+      const curPool = currentCurrency === 'all' ? symPool : symPool.filter(k => getCapGroup(appData[k]) === currentCurrency);
+      const cnt = { all: curPool.length, pair: 0, combo: 0, dg: 0, amber: 0, aq: 0, gr: 0, lb: 0, gc: 0, fb: 0 };
+      curPool.forEach(k => {
+        const fam = getEaFamily(k, appData[k]);
+        if (cnt[fam] !== undefined) cnt[fam]++;
+      });
+
+      const eaNames = { all: `ทั้งหมด`, pair: `SB+SFR`, combo: `SB+SFR+อื่น`, dg: `DG`, amber: `Amber`, aq: `AQ`, gr: `GR`, lb: `LB`, gc: `GC`, fb: `FB` };
+      ['all', 'pair', 'combo', 'dg', 'amber', 'aq', 'gr', 'lb', 'gc', 'fb'].forEach(f => {
+        const el = document.getElementById('ea-tab-' + f);
+        if (!el) return;
+        el.textContent = `${eaNames[f]} (${cnt[f]})`;
+        el.className = (f === currentEaFilter)
+          ? 'py-1.5 px-1 rounded-md font-bold transition cursor-pointer text-center truncate bg-[#1D4ED8] text-white'
+          : 'py-1.5 px-1 rounded-md font-medium transition cursor-pointer text-center truncate text-slate-600 hover:text-slate-900';
+      });
+
+      const safeBtn = document.getElementById('safe-only-btn');
+      if (safeBtn) {
+        safeBtn.className = safeOnly
+          ? 'px-2 py-0.5 rounded text-[11px] font-semibold border cursor-pointer transition ml-auto bg-[#047857] text-white border-[#047857]'
+          : 'px-2 py-0.5 rounded text-[11px] font-medium border cursor-pointer transition ml-auto bg-white text-slate-600 border-[#DDE3EC] hover:text-slate-900';
+      }
+    }
+
+    function renderExplorerList() {
+      const listEl = document.getElementById('explorer-list');
+      const keys = getFilteredKeys();
+      document.getElementById('explorer-count-label').textContent = `${keys.length} ชุด`;
+      document.getElementById('compare-tab-count').textContent = keys.length;
+
+      if (!keys.length) {
+        listEl.innerHTML = '<div class="p-6 text-center text-xs text-slate-500">ไม่พบชุดทดสอบที่ตรงเงื่อนไข</div>';
+        return;
+      }
+
+      listEl.innerHTML = '';
+      keys.forEach(k => {
+        const d = appData[k];
+        const meta = formatScenarioMeta(k, d);
+        const badge = EA_BADGES[meta.fam];
+        const isActive = (k === currentScenario);
+        const isPos = (d.net_profit || 0) >= 0;
+        const isSafe = d.status === 'RUNNING';
+        const cur = getCurrency(d);
+        const isUsd = cur === 'USD';
+        const symGrp = getSymbolGroup(k, d);
+        const symBadge = symGrp === 'xauusd_c'
+          ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-violet-50 text-violet-800 border border-violet-300">XAUUSD.c</span>'
+          : (symGrp === 'xauusd'
+            ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-sky-50 text-sky-800 border border-sky-300">XAUUSD</span>'
+            : '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold mono bg-slate-100 text-slate-600 border border-slate-300">XAUUSD.pc</span>');
+        const eqDd = Number(d.eq_dd !== undefined ? d.eq_dd : (d.max_dd || 0)).toFixed(1);
+        const statusTxt = isMonthlyReset(k, d)
+          ? `รอด ${d.survived_months ?? (isSafe ? 11 : 0)}/${d.total_months || 11}`
+          : (isSafe ? 'รอด' : 'แตก');
+
+        const row = document.createElement('div');
+        row.className = `explorer-row px-3 py-2.5 flex items-start justify-between gap-2 ${isActive ? 'is-active' : ''}`;
+        row.onclick = () => {
+          setScenario(k);
+          if (currentWorkspaceTab !== 'inspector') setWorkspaceTab('inspector');
+          if (window.innerWidth < 1024) {
+            document.getElementById('workspace-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        };
+
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold mono border ${badge.cls}">${badge.label}</span>
+              ${symBadge}
+              ${isUsd ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-emerald-50 text-emerald-800 border border-emerald-300">$${Number((d && d.capital) || 100).toLocaleString('en-US')} USD</span>` : ''}
+              <span class="text-[10px] font-medium mono text-slate-500">${meta.hzLabel}</span>
+              ${meta.isLiveNow ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-600 text-white">LIVE</span>' : ''}
+            </div>
+            <div class="text-xs font-bold text-slate-900 truncate mt-1">${meta.title}</div>
+            <div class="text-[11px] text-slate-500 truncate">${meta.subtitle}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-bold mono ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(d.net_profit, d)}</div>
+            <div class="text-[10px] mono text-slate-500 mt-0.5">EqDD ${eqDd}%</div>
+            <div class="text-[10px] font-semibold ${isSafe ? 'text-[#047857]' : 'text-[#BE123C]'}">${statusTxt}</div>
+          </div>
+        `;
+        listEl.appendChild(row);
+      });
+    }
+
+    function setScenario(scen) {
+      if (!appData[scen]) return;
+      currentScenario = scen;
+      const d = appData[scen];
+      selectedCalDate = null;
+      const det = document.getElementById('cal-day-detail');
+      if (det) det.classList.add('hidden');
+
+      const wantMode = isMonthlyReset(scen, d) ? 'monthly_reset' : 'long_run';
+      if (currentMode !== wantMode) {
+        currentMode = wantMode;
+        currentHorizon = 'all';
+        renderHeaderCounts();
+        renderRailControls();
+      }
+      if (currentSymbol !== 'all' && getSymbolGroup(scen, d) !== currentSymbol) {
+        currentSymbol = 'all';
+        renderRailControls();
+      }
+      if (currentCurrency !== 'all' && getCapGroup(d) !== currentCurrency) {
+        currentCurrency = 'all';
+        renderRailControls();
+      }
+
+      if (d.months && d.months.length > 0 && !d.months.includes(currentMonthKey)) {
+        currentMonthKey = d.months[0];
+      }
+
+      renderExplorerList();
+      renderInspector();
+    }
+
+    // Same set in the other mode (long run <-> monthly withdraw): same set files, currency and capital.
+    function setSignature(d) {
+      const files = String((d && d.set_file) || '').split(/[+,]/).map(x => x.trim().split(/[\\/]/).pop().toLowerCase()).filter(Boolean).sort();
+      if (!files.length) return '';
+      return files.join('|') + '#' + getCurrency(d) + '#' + Math.round(Number((d && (d.capital || d.init_deposit)) || 0));
+    }
+    function keyTokens(k) {
+      return new Set(String(k).toLowerCase().replace(/^(long|mro|swp|surv)_/, '').replace(/_(rt|d\d+|2026|one_account)(?=_|$)/g, '').split('_').filter(Boolean));
+    }
+    function findTwin(k) {
+      const d = appData[k];
+      const sig = setSignature(d);
+      if (!sig) return null;
+      const mro = isMonthlyReset(k, d);
+      const cands = Object.keys(appData).filter(o => o !== k && isMonthlyReset(o, appData[o]) !== mro
+        && matchesDelay(o, appData[o]) && setSignature(appData[o]) === sig);
+      if (!cands.length) return null;
+      const mine = keyTokens(k);
+      const score = o => { let n = 0; keyTokens(o).forEach(t => { if (mine.has(t)) n++; }); return n; };
+      return cands.sort((a, b) => score(b) - score(a))[0];
+    }
+    function openTwin() {
+      const t = findTwin(currentScenario);
+      if (t) setScenario(t);
+    }
+
+    function renderInspector() {
+      const d = appData[currentScenario];
+      if (!d) return;
+      const twinBtn = document.getElementById('twin-btn');
+      if (twinBtn) {
+        const twin = findTwin(currentScenario);
+        twinBtn.classList.toggle('hidden', !twin);
+        if (twin) {
+          const toMro = isMonthlyReset(twin, appData[twin]);
+          twinBtn.textContent = toMro ? '🔁 ดูแบบรีเซ็ตทุกเดือน' : '🔁 ดูแบบรันยาว';
+          twinBtn.title = appData[twin].name || twin;
+          twinBtn.className = 'px-3 py-1.5 rounded-lg border text-xs font-bold transition cursor-pointer inline-flex items-center gap-1.5 '
+            + (toMro ? 'bg-[#047857] hover:bg-[#065F46] text-white border-[#047857]' : 'bg-[#1D4ED8] hover:bg-[#1E40AF] text-white border-[#1D4ED8]');
+        }
+      }
+      const m = computeDerivedMetrics(d);
+      const meta = formatScenarioMeta(currentScenario, d);
+      const badge = EA_BADGES[meta.fam];
+      const isPos = (d.net_profit || 0) >= 0;
+
+      document.getElementById('insp-ea-badge').innerHTML = `<span class="px-2 py-0.5 rounded text-[11px] font-bold mono border ${badge.cls}">${badge.label}</span>`;
+      document.getElementById('insp-horizon-badge').textContent = `${getSymbolLabel(currentScenario, d)} • ${meta.hzLabel} • ${d.tf || 'H1'} • ${m.currency === 'USD' ? '$' + m.init_deposit + ' USD' : m.init_deposit.toLocaleString() + ' USC'}`;
+      document.getElementById('insp-live-tag').classList.toggle('hidden', !meta.isLiveNow);
+
+      const stPill = document.getElementById('insp-status-pill');
+      if (m.isSafe) {
+        stPill.textContent = isMonthlyReset(currentScenario, d) ? `รอด ${d.survived_months ?? 11}/${d.total_months || 11} เดือน` : 'รอด 100%';
+        stPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-[#047857] border border-emerald-200';
+      } else {
+        stPill.textContent = isMonthlyReset(currentScenario, d) ? `แตกบางเดือน (${d.survived_months ?? 0}/${d.total_months || 11})` : 'Stop-Out (แตก)';
+        stPill.className = 'px-2 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-[#BE123C] border border-rose-200';
+      }
+
+      document.getElementById('insp-title').textContent = meta.title;
+      document.getElementById('insp-subtitle').textContent = d.why || d.desc || meta.subtitle;
+
+      const setPath = d.set_file || d.report_file || '-';
+      document.getElementById('copy-set-label').textContent = setPath.split('/').pop();
+
+      const wsSum = document.getElementById('ws-active-summary');
+      if (wsSum) wsSum.textContent = `${badge.label} • ${meta.title}`;
+
+      // KPI Strip
+      const isUsdCur = m.currency === 'USD';
+      const netEl = document.getElementById('kpi-net');
+      netEl.textContent = fmtMoneySigned(d.net_profit, d, 2);
+      netEl.className = `text-lg sm:text-xl font-bold mono mt-1 ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}`;
+      document.getElementById('kpi-net-sub').textContent = showThb
+        ? `ROI ${fmtSigned(d.net_pct, 1)}% • ${fmtSigned(d.net_profit, isUsdCur ? 2 : 0)} ${m.currency}`
+        : `ROI ${fmtSigned(d.net_pct, 1)}% • ≈ ฿${fmtNum(toRealUsd(d.net_profit, d) * fxUsdThb, 0)}`;
+
+      const eqDd = Number(d.eq_dd !== undefined ? d.eq_dd : (d.max_dd || 0));
+      const balDd = Number(d.bal_dd !== undefined ? d.bal_dd : (d.max_dd || 0));
+      document.getElementById('kpi-dd').textContent = `Eq ${eqDd.toFixed(2)}%`;
+      document.getElementById('kpi-dd-sub').textContent = `Bal ${balDd.toFixed(2)}% • PF ${Number(d.profit_factor || 0).toFixed(2)}`;
+
+      document.getElementById('kpi-week').textContent = `${fmtMoneySigned(m.avgWeek, d, showThb ? 0 : (isUsdCur ? 2 : 0))}/wk`;
+      document.getElementById('kpi-week-sub').textContent = `Peak ${fmtMoneySigned(m.maxWeek, d, showThb ? 0 : (isUsdCur ? 2 : 0))} (${m.greenWksCount}/${m.totalWks} wk)`;
+
+      document.getElementById('kpi-win').textContent = `${m.dailyWinPct.toFixed(1)}%`;
+      document.getElementById('kpi-win-sub').textContent = `${m.greenDays}/${m.totalDays} วันเขียว`;
+
+      document.getElementById('foot-dep').textContent = fmtMoney(m.init_deposit, d, 0);
+      document.getElementById('foot-bal').textContent = fmtMoney(d.final_balance, d, 2);
+      document.getElementById('foot-trades').textContent = Number(d.trades || 0).toLocaleString();
+      document.getElementById('foot-ticks').textContent = d.ticks || '-';
+
+      renderBalanceCurve(d, m);
+      setViewMode(currentViewMode);
+    }
+
+    function copySetFilename() {
+      const d = appData[currentScenario] || {};
+      const fn = d.set_file || d.report_file || '';
+      const full = 'D:\\MT5\\' + fn.replace(/\//g, '\\');
+      if (navigator.clipboard) navigator.clipboard.writeText(full).catch(() => {});
+      showToast('คัดลอก Path แล้ว', full);
+    }
+
+    function renderBalanceCurve(d, m) {
+      const container = document.getElementById('balance-chart-container');
+      const days = d.all_days || {};
+      const sorted = Object.keys(days).filter(k => k !== '2026.01.01').sort();
+      const points = [m.init_deposit, ...sorted.map(k => days[k].balance)];
+
+      const roiBadge = document.getElementById('chart-roi-badge');
+      roiBadge.textContent = fmtSigned(d.net_pct, 1) + '%';
+      roiBadge.className = `text-xs font-bold mono ${(d.net_pct || 0) >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}`;
+
+      if (points.length < 2) {
+        container.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-400">ข้อมูลไม่เพียงพอ</div>';
+        return;
+      }
+
+      const w = 900, h = 110, padX = 8, padY = 14;
+      const minV = Math.min(...points);
+      const maxV = Math.max(...points);
+      const span = Math.max(maxV - minV, 1);
+
+      const coords = points.map((v, i) => {
+        const x = padX + (i / (points.length - 1)) * (w - padX * 2);
+        const y = h - padY - ((v - minV) / span) * (h - padY * 2);
+        return [x.toFixed(1), y.toFixed(1)];
+      });
+
+      const linePath = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0] + ',' + c[1]).join(' ');
+      const areaPath = linePath + ` L${coords[coords.length - 1][0]},${h - padY} L${coords[0][0]},${h - padY} Z`;
+      const isUp = points[points.length - 1] >= m.init_deposit;
+      const stroke = isUp ? '#047857' : '#BE123C';
+      const fill = isUp ? 'rgba(4,120,87,0.10)' : 'rgba(190,18,60,0.10)';
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" class="w-full h-full overflow-visible">
+          <line x1="${padX}" y1="${padY}" x2="${w - padX}" y2="${padY}" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+          <line x1="${padX}" y1="${(h / 2).toFixed(0)}" x2="${w - padX}" y2="${(h / 2).toFixed(0)}" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+          <line x1="${padX}" y1="${h - padY}" x2="${w - padX}" y2="${h - padY}" stroke="#E2E8F0" stroke-dasharray="4 4"/>
+          <path d="${areaPath}" fill="${fill}"/>
+          <path d="${linePath}" fill="none" stroke="${stroke}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="${padX}" y="10" fill="#475569" font-size="11" font-family="JetBrains Mono">Max: ${fmtMoney(maxV, d, showThb ? 0 : (m.currency === 'USD' ? 2 : 0))}</text>
+          <text x="${padX}" y="${h - 2}" fill="#64748B" font-size="11" font-family="JetBrains Mono">Start: ${fmtMoney(m.init_deposit, d, 0)} → End: ${fmtMoney(points[points.length - 1], d, showThb ? 0 : (m.currency === 'USD' ? 2 : 0))}</text>
+        </svg>
+      `;
+    }
+
+    function setViewMode(mode) {
+      currentViewMode = mode;
+      ['month', 'year', 'stats'].forEach(m => {
+        const tab = document.getElementById('tab-view-' + m);
+        const box = document.getElementById('view-container-' + m);
+        if (!tab || !box) return;
+        tab.className = (m === mode)
+          ? 'px-3 py-1 rounded-md bg-[#1D4ED8] text-white font-bold transition cursor-pointer'
+          : 'px-3 py-1 rounded-md text-slate-600 hover:text-slate-900 font-medium transition cursor-pointer';
+        box.classList.toggle('hidden', m !== mode);
+      });
+      const isMonth = (mode === 'month');
+      ['month-pills-bar', 'cal-subline'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('hidden', !isMonth);
+      });
+      if (!isMonth) {
+        const det = document.getElementById('cal-day-detail');
+        if (det) det.classList.add('hidden');
+      }
+      renderMonthDropdown();
+      if (isMonth) renderMonthPills();
+      if (mode === 'month') renderMonthView();
+      else if (mode === 'year') renderYearView();
+      else renderStatsView();
+    }
+
+    function changeMonth(mKey) {
+      const d = appData[currentScenario];
+      if (!d || !d.months || !d.months.includes(mKey)) return;
+      currentMonthKey = mKey;
+      selectedCalDate = null;
+      const det = document.getElementById('cal-day-detail');
+      if (det) det.classList.add('hidden');
+      if (currentViewMode !== 'month') { setViewMode('month'); return; }
+      renderMonthDropdown();
+      renderMonthPills();
+      renderMonthView();
+    }
+
+    function prevMonth() {
+      const months = (appData[currentScenario] && appData[currentScenario].months) || [];
+      const idx = months.indexOf(currentMonthKey);
+      if (idx > 0) changeMonth(months[idx - 1]);
+    }
+
+    function nextMonth() {
+      const months = (appData[currentScenario] && appData[currentScenario].months) || [];
+      const idx = months.indexOf(currentMonthKey);
+      if (idx >= 0 && idx < months.length - 1) changeMonth(months[idx + 1]);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
+      if (e.key === 'ArrowLeft') prevMonth();
+      if (e.key === 'ArrowRight') nextMonth();
+    });
+
+    function renderMonthDropdown() {
+      const d = appData[currentScenario];
+      const sel = document.getElementById('select-month');
+      if (!sel || !d || !d.months) return;
+      sel.innerHTML = '';
+      d.months.forEach(mk => {
+        const [yr, mo] = mk.split('.');
+        const ms = (d.monthly_stats && d.monthly_stats[mk]) || {};
+        const opt = document.createElement('option');
+        opt.value = mk;
+        opt.textContent = `${MONTH_NAMES_EN[mo] || mo} ${yr} (${fmtMoneySigned(ms.profit || 0, d, showThb ? 0 : (d.currency === 'USD' ? 2 : 0))})`;
+        if (mk === currentMonthKey) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    function renderMonthPills() {
+      const d = appData[currentScenario];
+      const bar = document.getElementById('month-pills-bar');
+      if (!bar || !d || !d.months) return;
+      bar.innerHTML = '';
+      d.months.forEach(mk => {
+        const [yr, mo] = mk.split('.');
+        const ms = (d.monthly_stats && d.monthly_stats[mk]) || {};
+        const prof = Number(ms.profit || 0);
+        const active = (mk === currentMonthKey);
+        const btn = document.createElement('button');
+        btn.onclick = () => changeMonth(mk);
+        btn.className = `month-pill px-2.5 py-1 rounded-lg border text-[11px] font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer ${
+          active ? 'is-active' : 'bg-[#F8FAFC] border-[#DDE3EC] text-slate-700 hover:border-[#1D4ED8]'
+        }`;
+        btn.innerHTML = `
+          <span class="mono">${yr.slice(2)}.${mo}</span>
+          <span class="pill-pnl px-1 py-0.2 rounded text-[10px] mono ${prof >= 0 ? 'bg-emerald-50 text-[#047857]' : 'bg-rose-50 text-[#BE123C]'}">${fmtMoneyCompact(prof, d)}</span>
+        `;
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderMonthView() {
+      const d = appData[currentScenario];
+      const container = document.getElementById('calendar-rows-container');
+      const subline = document.getElementById('cal-subline');
+      if (!d || !container) return;
+
+      const months = d.months || [];
+      if (!months.includes(currentMonthKey) && months.length > 0) currentMonthKey = months[0];
+      const [yrStr, moStr] = (currentMonthKey || '2026.01').split('.');
+      const yr = Number(yrStr), mo = Number(moStr);
+      document.getElementById('cal-title').textContent = `${MONTH_NAMES_EN[moStr] || moStr} ${yrStr}`;
+
+      const ms = (d.monthly_stats && d.monthly_stats[currentMonthKey]) || {};
+      const mProf = Number(ms.profit || 0);
+      const cur = d.currency || 'USC';
+      // Monthly-withdraw runs: the round of month M ends on its last Friday; later days of the calendar month
+      // belong to the next round (fresh deposit), so they are shown apart and left out of the week totals.
+      const isRound = String(currentScenario || '').startsWith('mro_');
+      const lastFri = (y, m) => { const t = new Date(Date.UTC(y, m, 0)); while (t.getUTCDay() !== 5) t.setUTCDate(t.getUTCDate() - 1); return t; };
+      const TH_MO = ['', 'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      let roundEnd = 99, roundTxt = '';
+      if (isRound) {
+        const endD = lastFri(yr, mo);
+        roundEnd = endD.getUTCDate();
+        let st;
+        if (mo === 1) { st = new Date(Date.UTC(yr, 0, 1)); while ([0, 6].includes(st.getUTCDay())) st.setUTCDate(st.getUTCDate() + 1); }
+        else { st = lastFri(yr, mo - 1); st.setUTCDate(st.getUTCDate() + 3); }
+        roundTxt = `${st.getUTCDate()} ${TH_MO[st.getUTCMonth() + 1]} – ${roundEnd} ${TH_MO[mo]}`;
+      }
+      const nextMoTxt = TH_MO[mo === 12 ? 1 : mo + 1];
+      subline.innerHTML = `
+        ${isRound ? `<span>รอบถอน: <strong class="mono text-slate-900">${roundTxt}</strong> (ถอนศุกร์ที่ ${roundEnd})</span><span class="text-slate-300">|</span>` : ''}
+        <span>กำไรเดือนนี้: <strong class="mono ${mProf >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(mProf, d, 2)}</strong></span>
+        <span class="text-slate-300">|</span>
+        <span>วันชนะ: <strong class="mono text-slate-900">${ms.win_days || '-'}</strong></span>
+        <span class="text-slate-300">|</span>
+        <span>ปิดไม้: <strong class="mono text-slate-900">${ms.deals || 0}</strong></span>
+        <span class="text-slate-300">|</span>
+        <span>Worst Float: <strong class="mono text-[#BE123C]">${fmtMoneySigned(ms.worst_float || 0, d, 2)}</strong></span>
+      `;
+
+      container.innerHTML = '';
+      const daysInMonth = new Date(Date.UTC(yr, mo, 0)).getUTCDate();
+      let weeks = [];
+      let curWeek = [null, null, null, null, null];
+      for (let day = 1; day <= daysInMonth; day++) {
+        const dt = new Date(Date.UTC(yr, mo - 1, day));
+        const wd = dt.getUTCDay();
+        if (wd >= 1 && wd <= 5) {
+          curWeek[wd - 1] = day;
+          if (wd === 5) { weeks.push(curWeek); curWeek = [null, null, null, null, null]; }
+        }
+      }
+      if (curWeek.some(x => x !== null)) weeks.push(curWeek);
+
+      weeks.forEach((wk, wIdx) => {
+        const row = document.createElement('div');
+        row.className = 'grid grid-cols-6 gap-1.5';
+        let weekProfit = 0, weekWorstFloat = 0, hasTrades = false;
+
+        wk.forEach(dNum => {
+          const cell = document.createElement('div');
+          if (dNum === null) {
+            cell.className = 'min-h-[82px] rounded-lg bg-[#F8FAFC] border border-dashed border-slate-200';
+          } else {
+            const dateStr = `${yrStr}.${moStr}.${String(dNum).padStart(2, '0')}`;
+            const dd = d.all_days && d.all_days[dateStr];
+            if (dd && isRound && dNum > roundEnd) {
+              const isPosN = dd.profit >= 0;
+              cell.className = 'cal-cell min-h-[82px] p-1.5 flex flex-col justify-between bg-[#F8FAFC] border border-dashed border-slate-300 opacity-60';
+              cell.title = `วันนี้อยู่ในรอบถอนของเดือน ${nextMoTxt} (เริ่มทุนใหม่) ไม่นับในเดือนนี้`;
+              cell.innerHTML = `
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-semibold text-slate-400">${dNum}</span>
+                  <span class="text-[9px] text-slate-400">รอบ ${nextMoTxt}</span>
+                </div>
+                <div class="text-center text-[11px] font-bold ${isPosN ? 'text-[#047857]' : 'text-[#BE123C]'} mono leading-tight">${fmtCellSigned(dd.profit, d)}</div>
+                <div></div>
+                <div class="text-center text-[9px] text-slate-400 mono">Bal ${fmtMoney(dd.balance, d, 0)}</div>
+              `;
+            } else if (dd) {
+              hasTrades = true;
+              weekProfit += Number(dd.profit || 0);
+              const wf = Number(dd.worst_float || 0);
+              if (wf < weekWorstFloat) weekWorstFloat = wf;
+
+              const isPos = dd.profit >= 0;
+              const isSO = Boolean(dd.is_stopout);
+              const isSnap = (dateStr === '2026.01.01' && d.snap_day);
+              let cls = isSO ? 'cell-stopout' : (isSnap ? 'cell-snap' : (isPos ? 'cell-profit' : 'cell-loss'));
+              if (selectedCalDate === dateStr) cls += ' ring-2 ring-[#1D4ED8]';
+
+              cell.className = `cal-cell min-h-[82px] p-1.5 flex flex-col justify-between ${cls} cursor-pointer`;
+              cell.onclick = () => selectCalendarDay(dateStr);
+              cell.innerHTML = `
+                <div class="flex items-center justify-between">
+                  <span class="text-[10px] font-semibold ${isSO ? 'text-[#BE123C] font-bold' : 'text-slate-500'}">${isSO ? dNum + ' SO' : dNum}</span>
+                  <span class="text-[9px] text-slate-400 mono">${dd.closes ? dd.closes + 'd' : ''}</span>
+                </div>
+                <div class="text-center text-[11px] font-bold ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'} mono leading-tight">${fmtCellSigned(dd.profit, d)}</div>
+                <div class="text-center text-[10px] mono ${wf < 0 ? 'text-[#BE123C] font-semibold' : 'text-slate-400'}">${wf < 0 ? fmtCellSigned(wf, d) : (showThb ? '฿0' : '0.00')}</div>
+                <div class="text-center text-[9px] text-slate-500 mono">Bal ${fmtMoney(dd.balance, d, 0)}</div>
+              `;
+            } else {
+              cell.className = 'cal-cell min-h-[82px] p-1.5 flex flex-col justify-between opacity-55 bg-[#F8FAFC]';
+              cell.innerHTML = `<div class="text-[10px] font-semibold text-slate-400">${dNum}</div><div class="text-[10px] text-slate-300 text-center">-</div><div></div>`;
+            }
+          }
+          row.appendChild(cell);
+        });
+
+        const wCell = document.createElement('div');
+        wCell.className = 'cal-week-cell min-h-[82px] p-1.5 flex flex-col justify-between text-center';
+        if (hasTrades) {
+          wCell.innerHTML = `
+            <div class="text-[10px] font-bold text-[#1D4ED8]">W${wIdx + 1}</div>
+            <div class="text-[11px] font-bold ${weekProfit >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'} mono">${fmtCellSigned(weekProfit, d)}</div>
+            <div class="text-[10px] mono ${weekWorstFloat < 0 ? 'text-[#BE123C] font-semibold' : 'text-slate-400'}">${weekWorstFloat < 0 ? fmtCellSigned(weekWorstFloat, d) : (showThb ? '฿0' : '0.00')}</div>
+            <div class="text-[9px] text-slate-500">${weekProfit >= 0 ? 'กำไร' : 'ขาดทุน'}</div>
+          `;
+        } else {
+          wCell.innerHTML = `<div class="text-[10px] font-semibold text-slate-400">W${wIdx + 1}</div><div class="text-[10px] text-slate-400 mono">-</div><div></div>`;
+        }
+        row.appendChild(wCell);
+        container.appendChild(row);
+      });
+    }
+
+    function selectCalendarDay(dateStr) {
+      if (selectedCalDate === dateStr) {
+        selectedCalDate = null;
+        closeDayDetail();
+      } else {
+        selectedCalDate = dateStr;
+        const box = document.getElementById('cal-day-detail');
+        const content = document.getElementById('cal-day-detail-content');
+        const d = appData[currentScenario];
+        const dd = d && d.all_days && d.all_days[dateStr];
+        if (box && content && dd) {
+          const wf = Number(dd.worst_float || 0);
+          const prevBal = dd.balance - dd.profit;
+          const ddPct = (dd.eq_dd_pct !== undefined) ? Number(dd.eq_dd_pct).toFixed(2) : ((prevBal > 0 && wf < 0) ? (Math.abs(wf) / prevBal * 100).toFixed(2) : '0.00');
+          content.innerHTML = `
+            <span class="font-bold mono text-slate-900">${dateStr} (${dd.dow || ''})</span>
+            <span>กำไร: <strong class="mono ${dd.profit >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(dd.profit, d, 2)}</strong></span>
+            <span>Eq DD: <strong class="mono text-[#BE123C]">${fmtMoneySigned(wf, d, 2)} (${ddPct}%)</strong></span>
+            <span>ปิดไม้: <strong class="mono">${dd.closes || 0}</strong> (W:${dd.wins || 0}/L:${dd.losses || 0})</span>
+            <span>Bal: <strong class="mono">${fmtMoney(dd.balance, d, 2)}</strong></span>
+          `;
+          box.classList.remove('hidden');
+        }
+      }
+      renderMonthView();
+    }
+
+    function closeDayDetail() {
+      selectedCalDate = null;
+      const box = document.getElementById('cal-day-detail');
+      if (box) box.classList.add('hidden');
+      renderMonthView();
+    }
+
+    function renderYearView() {
+      const d = appData[currentScenario];
+      const grid = document.getElementById('year-grid-container');
+      const badge = document.getElementById('year-total-badge');
+      if (!d || !grid) return;
+      grid.innerHTML = '';
+      badge.textContent = `รวม: ${fmtMoneySigned(d.net_profit, d, 2)}`;
+      badge.className = `mono font-bold ${(d.net_profit || 0) >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}`;
+
+      (d.months || []).forEach(mk => {
+        const [yr, mo] = mk.split('.');
+        const ms = (d.monthly_stats && d.monthly_stats[mk]) || {};
+        const prof = Number(ms.profit || 0);
+        const card = document.createElement('div');
+        card.onclick = () => { currentMonthKey = mk; setViewMode('month'); };
+        card.className = `p-3 rounded-xl border cursor-pointer transition hover:border-[#1D4ED8] ${prof >= 0 ? 'bg-[#F0FDF4] border-emerald-200' : 'bg-[#FFF1F2] border-rose-200'}`;
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs font-bold text-slate-800">
+            <span class="mono">${MONTH_NAMES_EN[mo] || mo} ${yr}</span>
+            <span class="text-[10px] mono text-slate-500">${ms.deals || 0}d</span>
+          </div>
+          <div class="text-sm font-bold mono mt-1.5 ${prof >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(prof, d, showThb ? 0 : 2)}</div>
+          <div class="flex items-center justify-between text-[10px] text-slate-500 mono mt-1">
+            <span>Win ${ms.win_days || '-'}</span>
+            <span class="text-[#BE123C]">Fl ${fmtMoneySigned(ms.worst_float || 0, d, 0)}</span>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function renderStatsView() {
+      const d = appData[currentScenario];
+      const box = document.getElementById('stats-view-content');
+      if (!d || !box) return;
+      const days = Object.entries(d.all_days || {}).filter(([k]) => k !== '2026.01.01');
+      if (!days.length) { box.innerHTML = '<div class="text-slate-400">ไม่มีข้อมูลรายวัน</div>'; return; }
+
+      const cur = d.currency || 'USC';
+      const sortedProf = [...days].sort((a, b) => b[1].profit - a[1].profit);
+      const bestDay = sortedProf[0];
+      const worstDay = sortedProf[sortedProf.length - 1];
+      const worstFloatDay = [...days].sort((a, b) => (a[1].worst_float || 0) - (b[1].worst_float || 0))[0];
+
+      box.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-3 rounded-xl border border-emerald-200 bg-[#F0FDF4]">
+            <div class="text-[11px] font-semibold text-slate-500">วันที่กำไรสูงสุด</div>
+            <div class="text-base font-bold mono text-[#047857] mt-1">${fmtMoneySigned(bestDay[1].profit, d, 2)}</div>
+            <div class="text-[11px] mono text-slate-600 mt-0.5">${bestDay[0]} (${bestDay[1].closes || 0} ไม้)</div>
+          </div>
+          <div class="p-3 rounded-xl border border-rose-200 bg-[#FFF1F2]">
+            <div class="text-[11px] font-semibold text-slate-500">วันที่ปิดลบหนักสุด</div>
+            <div class="text-base font-bold mono text-[#BE123C] mt-1">${fmtMoneySigned(worstDay[1].profit, d, 2)}</div>
+            <div class="text-[11px] mono text-slate-600 mt-0.5">${worstDay[0]} (${worstDay[1].closes || 0} ไม้)</div>
+          </div>
+          <div class="p-3 rounded-xl border border-[#DDE3EC] bg-[#FAFBFD]">
+            <div class="text-[11px] font-semibold text-slate-500">วันที่ลาก (Worst Float) หนักสุด</div>
+            <div class="text-base font-bold mono text-[#BE123C] mt-1">${fmtMoneySigned(worstFloatDay[1].worst_float || 0, d, 2)}</div>
+            <div class="text-[11px] mono text-slate-600 mt-0.5">${worstFloatDay[0]}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function sortCompareTable(key) {
+      if (compareSortKey === key) compareSortDir = compareSortDir === 'desc' ? 'asc' : 'desc';
+      else {
+        compareSortKey = key;
+        compareSortDir = (key === 'bal_dd' || key === 'eq_dd') ? 'asc' : 'desc';
+      }
+      renderCompareView();
+    }
+
+    function renderCompareView() {
+      const keys = getFilteredKeys();
+      const baseModeKeys = getBaseModeKeys(currentMode).filter(k => (currentSymbol === 'all' || getSymbolGroup(k, appData[k]) === currentSymbol) && (currentCurrency === 'all' || getCapGroup(appData[k]) === currentCurrency));
+
+      // Winner strip for all 4 EA families in current mode
+      const winGrid = document.getElementById('winner-cards-grid');
+      if (winGrid) {
+        winGrid.innerHTML = '';
+        ['pair', 'combo', 'sb', 'sfr', 'dg', 'amber', 'aq', 'gr', 'lb', 'gc'].forEach(fam => {
+          const pool = baseModeKeys.filter(k => getEaFamily(k, appData[k]) === fam);
+          const safePool = pool.filter(k => appData[k].status === 'RUNNING');
+          const bestKey = (safePool.length ? safePool : pool).sort((a, b) => toUscEquiv(appData[b].net_profit, appData[b]) - toUscEquiv(appData[a].net_profit, appData[a]))[0];
+          const badge = EA_BADGES[fam];
+          const card = document.createElement('div');
+          card.className = 'panel p-3.5 cursor-pointer hover:border-[#1D4ED8] transition';
+          if (bestKey) {
+            const bd = appData[bestKey];
+            const bm = formatScenarioMeta(bestKey, bd);
+            const eq = Number(bd.eq_dd !== undefined ? bd.eq_dd : (bd.max_dd || 0)).toFixed(1);
+            card.onclick = () => { setScenario(bestKey); setWorkspaceTab('inspector'); };
+            card.innerHTML = `
+              <div class="flex items-center justify-between gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold mono border ${badge.cls}">${badge.label} แชมป์</span>
+                <span class="text-[10px] font-semibold ${bd.status === 'RUNNING' ? 'text-[#047857]' : 'text-[#BE123C]'}">${bd.status === 'RUNNING' ? 'รอด' : 'แตก'}</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 truncate mt-1.5">${bm.title}</div>
+              <div class="flex items-baseline justify-between mt-1">
+                <span class="text-sm font-bold mono ${(bd.net_profit || 0) >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(bd.net_profit, bd)}</span>
+                <span class="text-[11px] mono text-slate-500">EqDD ${eq}%</span>
+              </div>
+            `;
+          } else {
+            card.innerHTML = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold mono border ${badge.cls}">${badge.label}</span><div class="text-xs text-slate-400 mt-2">ไม่มีข้อมูล</div>`;
+          }
+          winGrid.appendChild(card);
+        });
+      }
+
+      document.getElementById('compare-row-badge').textContent = `${keys.length} ชุด`;
+      const rows = keys.map(k => {
+        const d = appData[k];
+        const m = computeDerivedMetrics(d);
+        return {
+          key: k, d, m, meta: formatScenarioMeta(k, d),
+          net_profit: Number(d.net_profit || 0),
+          net_pct: Number(d.net_pct || 0),
+          avg_week: m.avgWeek,
+          bal_dd: Number(d.bal_dd !== undefined ? d.bal_dd : (d.max_dd || 0)),
+          eq_dd: Number(d.eq_dd !== undefined ? d.eq_dd : (d.max_dd || 0)),
+          daily_win_pct: m.dailyWinPct
+        };
+      }).sort((a, b) => {
+        const va = (compareSortKey === 'net_profit' || compareSortKey === 'avg_week') ? toUscEquiv(a[compareSortKey], a.d) : a[compareSortKey];
+        const vb = (compareSortKey === 'net_profit' || compareSortKey === 'avg_week') ? toUscEquiv(b[compareSortKey], b.d) : b[compareSortKey];
+        return compareSortDir === 'desc' ? vb - va : va - vb;
+      });
+
+      const tbody = document.getElementById('compare-table-body');
+      const mob = document.getElementById('compare-mobile-list');
+      tbody.innerHTML = '';
+      mob.innerHTML = '';
+
+      rows.forEach(r => {
+        const { key, d, m, meta } = r;
+        const badge = EA_BADGES[meta.fam];
+        const isPos = r.net_profit >= 0;
+        const isSel = (key === currentScenario);
+        const stTxt = isMonthlyReset(key, d) ? `รอด ${d.survived_months ?? (m.isSafe ? 11 : 0)}/${d.total_months || 11}` : (m.isSafe ? 'รอด 100%' : 'แตก');
+        const isUsd = m.currency === 'USD';
+        const isTm = getSymbolGroup(key, d) === 'xauusd';
+
+        const tr = document.createElement('tr');
+        tr.onclick = () => { setScenario(key); setWorkspaceTab('inspector'); };
+        tr.className = `cursor-pointer transition ${isSel ? 'bg-blue-50/70 font-semibold' : 'hover:bg-slate-50'}`;
+        tr.innerHTML = `
+          <td class="py-2.5 px-3">
+            <div class="flex items-center gap-1.5">
+              <span class="text-xs font-bold text-slate-900">${meta.title}</span>
+              ${symBadgeHtml(key, d, 'shrink-0')}
+              ${isUsd ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-emerald-50 text-emerald-800 border border-emerald-300 shrink-0">$${Number((d && d.capital) || 100).toLocaleString('en-US')} USD</span>` : ''}
+            </div>
+            <div class="text-[10px] text-slate-500 truncate max-w-[260px]">${meta.subtitle}</div>
+          </td>
+          <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold mono border ${badge.cls}">${badge.label}</span>
+            <div class="text-[10px] mono text-slate-500 mt-0.5">${meta.hzLabel}</div>
+          </td>
+          <td class="py-2.5 px-3 text-right mono font-bold ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(r.net_profit, d)}</td>
+          <td class="py-2.5 px-2.5 text-right mono font-semibold ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtSigned(r.net_pct, 1)}%</td>
+          <td class="py-2.5 px-2.5 text-right mono ${r.avg_week >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(r.avg_week, d, showThb ? 0 : (isUsd ? 2 : 0))}</td>
+          <td class="py-2.5 px-2.5 text-right mono">${r.bal_dd.toFixed(2)}%</td>
+          <td class="py-2.5 px-2.5 text-right mono font-semibold">${r.eq_dd.toFixed(2)}%</td>
+          <td class="py-2.5 px-2.5 text-center mono">${r.daily_win_pct.toFixed(1)}%</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${m.isSafe ? 'bg-emerald-50 text-[#047857] border border-emerald-200' : 'bg-rose-50 text-[#BE123C] border border-rose-200'}">${stTxt}</span>
+          </td>
+        `;
+        tbody.appendChild(tr);
+
+        const mc = document.createElement('div');
+        mc.onclick = () => { setScenario(key); setWorkspaceTab('inspector'); };
+        mc.className = `p-3 rounded-xl border cursor-pointer flex items-center justify-between gap-2 ${isSel ? 'border-[#1D4ED8] bg-blue-50/50' : 'border-[#DDE3EC] bg-white'}`;
+        mc.innerHTML = `
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-semibold mono border ${badge.cls}">${badge.label}</span>
+              ${symBadgeHtml(key, d)}
+              ${isUsd ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-emerald-50 text-emerald-800 border border-emerald-300">$${Number((d && d.capital) || 100).toLocaleString('en-US')} USD</span>` : ''}
+              <span class="text-[10px] mono text-slate-500">${meta.hzLabel}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 truncate mt-1">${meta.title}</div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-xs font-bold mono ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(r.net_profit, d)}</div>
+            <div class="text-[10px] mono text-slate-500">EqDD ${r.eq_dd.toFixed(1)}% • ${stTxt}</div>
+          </div>
+        `;
+        mob.appendChild(mc);
+      });
+    }
+
+    function showToast(title, msg) {
+      const t = document.getElementById('toast-notify');
+      if (!t) return;
+      document.getElementById('toast-title-text').textContent = title;
+      document.getElementById('toast-msg-text').textContent = msg;
+      t.classList.remove('translate-y-24', 'opacity-0', 'pointer-events-none');
+      setTimeout(() => t.classList.add('translate-y-24', 'opacity-0', 'pointer-events-none'), 3000);
+    }
+
+    function updateLiveIndicator(status, time) {
+      const label = document.getElementById('live-status-label');
+      const timeLabel = document.getElementById('live-time-label');
+      if (label) label.textContent = status === 'connected' ? 'Live Sync' : 'Local';
+      if (timeLabel && time) timeLabel.textContent = time;
+    }
+
+    function triggerManualSync() {
+      fetchFxRate();
+      fetch('./all_scenarios_data.json', { cache: 'no-store' })
+        .then(r => r.json())
+        .then(data => {
+          appData = data;
+          renderHeaderCounts();
+          renderRailControls();
+          renderExplorerList();
+          if (appData[currentScenario]) {
+            if (currentWorkspaceTab === 'compare') renderCompareView();
+            else renderInspector();
+          }
+          const now = new Date().toLocaleTimeString('th-TH');
+          updateLiveIndicator('local', now);
+          showToast('ซิงค์ข้อมูลล่าสุดแล้ว', `อัปเดต ${Object.keys(appData).length} ชุด (${now})`);
+        })
+        .catch(() => location.reload());
+    }
+
+    function startAutoSync() {
+      updateLiveIndicator('local', '');
+    }
+
+    window.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await fetch('./all_scenarios_data.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        appData = await res.json();
+      } catch {
+        document.getElementById('insp-title').textContent = 'โหลดข้อมูล ./all_scenarios_data.json ไม่สำเร็จ';
+        return;
+      }
+
+      updateThbButtons();
+      renderHeaderCounts();
+      renderRailControls();
+
+      const urlSet = new URLSearchParams(window.location.search).get('set');
+      let defaultSet = (urlSet && appData[urlSet]) ? urlSet : null;
+      if (defaultSet && !matchesDelay(defaultSet, appData[defaultSet])) {
+        // A ?set= link always wins: widen the delay filter so the list shows it.
+        currentDelay = 'all';
+        renderHeaderCounts();
+        renderRailControls();
+      }
+      if (!defaultSet) {
+        // Default to the live pair at the selected delay, else the first entry the filters show.
+        const sfx = /^\d+$/.test(currentDelay) ? `_d${currentDelay}` : '';
+        const liveMro = 'mro_tm_pair_tm100_sfr_t04_b03_2026' + sfx;
+        const filtered = getFilteredKeys();
+        defaultSet = appData[liveMro] && matchesDelay(liveMro, appData[liveMro])
+          ? liveMro
+          : (filtered[0] || Object.keys(appData)[0]);
+      }
+
+      setScenario(defaultSet);
+      setWorkspaceTab('inspector');
+      fetchFxRate();
+      setInterval(fetchFxRate, 3600000);
+      startAutoSync();
+    });
+  </script>
+</body>
+</html>
