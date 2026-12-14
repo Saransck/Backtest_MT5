@@ -97,7 +97,7 @@
 
   <!-- STICKY TOP BAR -->
   <header class="sticky top-0 z-30 bg-white border-b border-[#DDE3EC]">
-    <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+    <div class="max-w-[1600px] mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
       <!-- Brand + Live Sync -->
       <div class="flex items-center gap-2.5 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-[#1D4ED8] text-white flex items-center justify-center font-bold text-[11px] tracking-wider mono shrink-0">
@@ -143,7 +143,7 @@
   </header>
 
   <!-- 2-COLUMN SPLIT WORKBENCH -->
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 pt-4 grid grid-cols-1 lg:grid-cols-[360px_minmax(0,1fr)] gap-4 items-start">
+  <div class="max-w-[1600px] mx-auto px-3 sm:px-4 pt-4 grid grid-cols-1 lg:grid-cols-[310px_minmax(0,1fr)] xl:grid-cols-[330px_minmax(0,1fr)] gap-3.5 items-start">
 
     <!-- LEFT RAIL: STRATEGY EXPLORER -->
     <aside id="explorer-rail" class="panel overflow-hidden flex flex-col lg:sticky lg:top-[68px] lg:max-h-[calc(100vh-84px)]">
@@ -373,18 +373,18 @@
           <div id="compare-mobile-list" class="md:hidden space-y-2"></div>
 
           <div class="hidden md:block overflow-x-auto thin-scroll rounded-xl border border-[#DDE3EC]">
-            <table class="w-full text-left border-collapse text-xs">
+            <table class="w-full table-fixed text-left border-collapse text-[11px]">
               <thead class="bg-[#F8FAFC]">
                 <tr class="text-slate-600 text-[11px] font-semibold border-b border-[#DDE3EC]">
-                  <th class="py-2.5 px-3 min-w-[260px] w-[36%]">ชุดทดสอบ</th>
-                  <th class="py-2.5 px-2.5 text-center whitespace-nowrap">EA / ช่วง</th>
-                  <th class="py-2.5 px-3 text-right sortable whitespace-nowrap" onclick="sortCompareTable('net_profit')">กำไรสุทธิ ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('net_pct')">ROI % ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('avg_week')">เฉลี่ย/สัปดาห์ ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('bal_dd')">Bal DD ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('eq_dd')">Eq DD ↕</th>
-                  <th class="py-2.5 px-2.5 text-center sortable whitespace-nowrap" onclick="sortCompareTable('daily_win_pct')">วันเขียว ↕</th>
-                  <th class="py-2.5 px-3 text-center whitespace-nowrap">สถานะ</th>
+                  <th class="py-2 px-2.5 w-[27%]">ชุดทดสอบ</th>
+                  <th class="py-2 px-1.5 text-center whitespace-nowrap w-[13%]">EA / ช่วง</th>
+                  <th class="py-2 px-1.5 text-right sortable whitespace-nowrap w-[10%]" onclick="sortCompareTable('net_profit')">กำไรสุทธิ ↕</th>
+                  <th class="py-2 px-1.5 text-right sortable whitespace-nowrap w-[9.5%]" onclick="sortCompareTable('net_pct')">ROI % ↕</th>
+                  <th class="py-2 px-1.5 text-right sortable whitespace-nowrap w-[9.5%]" onclick="sortCompareTable('avg_week')">/สัปดาห์ ↕</th>
+                  <th class="py-2 px-1 text-right sortable whitespace-nowrap w-[7.5%]" onclick="sortCompareTable('bal_dd')">Bal DD ↕</th>
+                  <th class="py-2 px-1 text-right sortable whitespace-nowrap w-[7.5%]" onclick="sortCompareTable('eq_dd')">Eq DD ↕</th>
+                  <th class="py-2 px-1 text-center sortable whitespace-nowrap w-[7.5%]" onclick="sortCompareTable('daily_win_pct')">วันเขียว ↕</th>
+                  <th class="py-2 px-1.5 text-center whitespace-nowrap w-[8.5%]">สถานะ</th>
                 </tr>
               </thead>
               <tbody id="compare-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -1814,30 +1814,30 @@
         const isTm = getSymbolGroup(key, d) === 'xauusd';
 
         const tr = document.createElement('tr');
-        tr.onclick = () => { setScenario(k); setWorkspaceTab('inspector'); };
+        tr.onclick = () => { setScenario(key); setWorkspaceTab('inspector'); };
         tr.className = `cursor-pointer transition ${isSel ? 'bg-blue-50/70 font-semibold' : 'even:bg-slate-50/50 hover:bg-slate-100/70'}`;
         tr.innerHTML = `
-          <td class="py-2 px-3">
+          <td class="py-2 px-2.5 min-w-0">
             <div class="flex items-center gap-1 flex-wrap mb-1">
               ${symBadgeHtml(key, d, 'shrink-0')}
               ${isUsd ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-emerald-50 text-emerald-800 border border-emerald-300 shrink-0">$${Number((d && d.capital) || 100).toLocaleString('en-US')} USD</span>` : ''}
               ${meta.isLiveNow ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-600 text-white shrink-0">ใช้อยู่ (LIVE)</span>' : ''}
             </div>
-            <div class="text-xs font-bold text-slate-900 leading-snug line-clamp-2 max-w-[360px]" title="${meta.title}">${meta.title}</div>
-            <div class="text-[10px] text-slate-500 truncate max-w-[360px] mt-0.5">${meta.subtitle}</div>
+            <div class="text-[11px] font-bold text-slate-900 leading-snug line-clamp-2" title="${meta.title}">${meta.title}</div>
+            <div class="text-[10px] text-slate-500 truncate mt-0.5">${meta.subtitle}</div>
           </td>
-          <td class="py-2 px-2.5 text-center whitespace-nowrap">
-            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold mono border ${badge.cls}">${badge.label}</span>
-            <div class="text-[10px] mono text-slate-500 mt-0.5">${meta.hzLabel}</div>
+          <td class="py-2 px-1.5 text-center">
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold mono border whitespace-nowrap ${badge.cls}">${badge.label}</span>
+            <div class="text-[9.5px] leading-tight mono text-slate-500 mt-0.5">${meta.hzLabel}</div>
           </td>
-          <td class="py-2 px-3 text-right mono font-bold whitespace-nowrap tabular-nums ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(r.net_profit, d)}</td>
-          <td class="py-2 px-2.5 text-right mono font-semibold whitespace-nowrap tabular-nums ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtSigned(r.net_pct, 1)}%</td>
-          <td class="py-2 px-2.5 text-right mono whitespace-nowrap tabular-nums ${r.avg_week >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(r.avg_week, d, showThb ? 0 : (isUsd ? 2 : 0))}</td>
-          <td class="py-2 px-2.5 text-right mono whitespace-nowrap tabular-nums">${r.bal_dd.toFixed(2)}%</td>
-          <td class="py-2 px-2.5 text-right mono font-semibold whitespace-nowrap tabular-nums">${r.eq_dd.toFixed(2)}%</td>
-          <td class="py-2 px-2.5 text-center mono whitespace-nowrap tabular-nums">${r.daily_win_pct.toFixed(1)}%</td>
-          <td class="py-2 px-3 text-center whitespace-nowrap">
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${m.isSafe ? 'bg-emerald-50 text-[#047857] border border-emerald-200' : 'bg-rose-50 text-[#BE123C] border border-rose-200'}">${stTxt}</span>
+          <td class="py-2 px-1.5 text-right mono font-bold whitespace-nowrap tabular-nums text-[11px] ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(r.net_profit, d)}</td>
+          <td class="py-2 px-1.5 text-right mono font-semibold whitespace-nowrap tabular-nums text-[11px] ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtSigned(r.net_pct, 1)}%</td>
+          <td class="py-2 px-1.5 text-right mono whitespace-nowrap tabular-nums text-[11px] ${r.avg_week >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(r.avg_week, d, showThb ? 0 : (isUsd ? 2 : 0))}</td>
+          <td class="py-2 px-1 text-right mono whitespace-nowrap tabular-nums text-[11px]">${r.bal_dd.toFixed(2)}%</td>
+          <td class="py-2 px-1 text-right mono font-semibold whitespace-nowrap tabular-nums text-[11px]">${r.eq_dd.toFixed(2)}%</td>
+          <td class="py-2 px-1 text-center mono whitespace-nowrap tabular-nums text-[11px]">${r.daily_win_pct.toFixed(1)}%</td>
+          <td class="py-2 px-1.5 text-center whitespace-nowrap">
+            <span class="px-1.5 py-0.5 rounded-full text-[10px] font-semibold ${m.isSafe ? 'bg-emerald-50 text-[#047857] border border-emerald-200' : 'bg-rose-50 text-[#BE123C] border border-rose-200'}">${stTxt}</span>
           </td>
         `;
         tbody.appendChild(tr);
