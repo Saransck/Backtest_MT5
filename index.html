@@ -166,18 +166,18 @@
         <div id="currency-filter-bar" class="flex flex-wrap gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-[11px]"></div>
 
         <!-- EA Family Tabs -->
-        <div id="ea-family-bar" class="grid grid-cols-5 gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-[11px]">
-          <button onclick="setEaFilter('all')" id="ea-tab-all" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">ทั้งหมด</button>
-          <button onclick="setEaFilter('pair')" id="ea-tab-pair" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR</button>
-          <button onclick="setEaFilter('combo')" id="ea-tab-combo" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR+อื่น</button>
-          <button onclick="setEaFilter('dg')" id="ea-tab-dg" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">DynamicGrid</button>
-          <button onclick="setEaFilter('hg')" id="ea-tab-hg" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">HyperGrid</button>
-          <button onclick="setEaFilter('amber')" id="ea-tab-amber" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">Amber</button>
-          <button onclick="setEaFilter('aq')" id="ea-tab-aq" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">AQ</button>
-          <button onclick="setEaFilter('gr')" id="ea-tab-gr" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">GR</button>
-          <button onclick="setEaFilter('lb')" id="ea-tab-lb" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">LB</button>
-          <button onclick="setEaFilter('gc')" id="ea-tab-gc" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">GC</button>
-          <button onclick="setEaFilter('fb')" id="ea-tab-fb" class="py-1.5 px-1 rounded-md font-semibold transition cursor-pointer text-center truncate">FB</button>
+        <div id="ea-family-bar" class="flex flex-wrap gap-1 bg-[#F3F5F8] p-1 rounded-lg border border-[#DDE3EC] text-[11px]">
+          <button onclick="setEaFilter('all')" id="ea-tab-all" class="flex-1 min-w-[60px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">ทั้งหมด</button>
+          <button onclick="setEaFilter('pair')" id="ea-tab-pair" class="flex-1 min-w-[56px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR</button>
+          <button onclick="setEaFilter('combo')" id="ea-tab-combo" class="flex-1 min-w-[72px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">SB+SFR+อื่น</button>
+          <button onclick="setEaFilter('dg')" id="ea-tab-dg" class="flex-1 min-w-[50px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">DynamicGrid</button>
+          <button onclick="setEaFilter('hg')" id="ea-tab-hg" class="flex-1 min-w-[54px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">HyperGrid</button>
+          <button onclick="setEaFilter('amber')" id="ea-tab-amber" class="flex-1 min-w-[52px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">Amber</button>
+          <button onclick="setEaFilter('aq')" id="ea-tab-aq" class="flex-1 min-w-[46px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">AQ</button>
+          <button onclick="setEaFilter('gr')" id="ea-tab-gr" class="flex-1 min-w-[46px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">GR</button>
+          <button onclick="setEaFilter('lb')" id="ea-tab-lb" class="flex-1 min-w-[46px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">LB</button>
+          <button onclick="setEaFilter('gc')" id="ea-tab-gc" class="flex-1 min-w-[46px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">GC</button>
+          <button onclick="setEaFilter('fb')" id="ea-tab-fb" class="flex-1 min-w-[46px] py-1.5 px-1.5 rounded-md font-semibold transition cursor-pointer text-center truncate">FB</button>
         </div>
 
         <!-- Search + Sort + Safe -->
@@ -376,15 +376,15 @@
             <table class="w-full text-left border-collapse text-xs">
               <thead class="bg-[#F8FAFC]">
                 <tr class="text-slate-600 text-[11px] font-semibold border-b border-[#DDE3EC]">
-                  <th class="py-2.5 px-3">ชุดทดสอบ</th>
-                  <th class="py-2.5 px-2.5 text-center">EA / ช่วง</th>
-                  <th class="py-2.5 px-3 text-right sortable" onclick="sortCompareTable('net_profit')">กำไรสุทธิ ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('net_pct')">ROI % ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('avg_week')">เฉลี่ย/สัปดาห์ ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('bal_dd')">Bal DD ↕</th>
-                  <th class="py-2.5 px-2.5 text-right sortable" onclick="sortCompareTable('eq_dd')">Eq DD ↕</th>
-                  <th class="py-2.5 px-2.5 text-center sortable" onclick="sortCompareTable('daily_win_pct')">วันเขียว ↕</th>
-                  <th class="py-2.5 px-3 text-center">สถานะ</th>
+                  <th class="py-2.5 px-3 min-w-[260px] w-[36%]">ชุดทดสอบ</th>
+                  <th class="py-2.5 px-2.5 text-center whitespace-nowrap">EA / ช่วง</th>
+                  <th class="py-2.5 px-3 text-right sortable whitespace-nowrap" onclick="sortCompareTable('net_profit')">กำไรสุทธิ ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('net_pct')">ROI % ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('avg_week')">เฉลี่ย/สัปดาห์ ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('bal_dd')">Bal DD ↕</th>
+                  <th class="py-2.5 px-2.5 text-right sortable whitespace-nowrap" onclick="sortCompareTable('eq_dd')">Eq DD ↕</th>
+                  <th class="py-2.5 px-2.5 text-center sortable whitespace-nowrap" onclick="sortCompareTable('daily_win_pct')">วันเขียว ↕</th>
+                  <th class="py-2.5 px-3 text-center whitespace-nowrap">สถานะ</th>
                 </tr>
               </thead>
               <tbody id="compare-table-body" class="divide-y divide-slate-100 bg-white"></tbody>
@@ -1154,8 +1154,8 @@
         if (!el) return;
         el.textContent = `${eaNames[f]} (${cnt[f]})`;
         el.className = (f === currentEaFilter)
-          ? 'py-1.5 px-1 rounded-md font-bold transition cursor-pointer text-center truncate bg-[#1D4ED8] text-white'
-          : 'py-1.5 px-1 rounded-md font-medium transition cursor-pointer text-center truncate text-slate-600 hover:text-slate-900';
+          ? 'flex-1 min-w-[46px] py-1.5 px-1.5 rounded-md font-bold transition cursor-pointer text-center truncate bg-[#1D4ED8] text-white'
+          : 'flex-1 min-w-[46px] py-1.5 px-1.5 rounded-md font-medium transition cursor-pointer text-center truncate text-slate-600 hover:text-slate-900';
       });
 
       const safeBtn = document.getElementById('safe-only-btn');
@@ -1216,9 +1216,8 @@
               ${isUsd ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-emerald-50 text-emerald-800 border border-emerald-300">$${Number((d && d.capital) || 100).toLocaleString('en-US')} USD</span>` : ''}
               ${meta.isLiveNow ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-600 text-white">ใช้อยู่ (LIVE)</span>' : ''}
               <span class="text-[10px] font-medium mono text-slate-500">${meta.hzLabel}</span>
-              ${meta.isLiveNow ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-600 text-white">ใช้อยู่ (LIVE)</span>' : ''}
             </div>
-            <div class="text-xs font-bold text-slate-900 truncate mt-1">${meta.title}</div>
+            <div class="text-xs font-bold text-slate-900 line-clamp-2 leading-snug mt-1" title="${meta.title}">${meta.title}</div>
             <div class="text-[11px] text-slate-500 truncate">${meta.subtitle}</div>
           </div>
           <div class="text-right shrink-0">
@@ -1758,28 +1757,25 @@
           const pool = baseModeKeys.filter(k => getEaFamily(k, appData[k]) === fam);
           const safePool = pool.filter(k => appData[k].status === 'RUNNING');
           const bestKey = (safePool.length ? safePool : pool).sort((a, b) => toUscEquiv(appData[b].net_profit, appData[b]) - toUscEquiv(appData[a].net_profit, appData[a]))[0];
+          if (!bestKey) return;
           const badge = EA_BADGES[fam];
           const card = document.createElement('div');
           card.className = 'panel p-3.5 cursor-pointer hover:border-[#1D4ED8] transition';
-          if (bestKey) {
-            const bd = appData[bestKey];
-            const bm = formatScenarioMeta(bestKey, bd);
-            const eq = Number(bd.eq_dd !== undefined ? bd.eq_dd : (bd.max_dd || 0)).toFixed(1);
-            card.onclick = () => { setScenario(bestKey); setWorkspaceTab('inspector'); };
-            card.innerHTML = `
-              <div class="flex items-center justify-between gap-1.5">
-                <span class="px-1.5 py-0.5 rounded text-[10px] font-bold mono border ${badge.cls}">${badge.label} แชมป์</span>
-                <span class="text-[10px] font-semibold ${bd.status === 'RUNNING' ? 'text-[#047857]' : 'text-[#BE123C]'}">${bd.status === 'RUNNING' ? 'รอด' : 'แตก'}</span>
-              </div>
-              <div class="text-xs font-bold text-slate-900 truncate mt-1.5">${bm.title}</div>
-              <div class="flex items-baseline justify-between mt-1">
-                <span class="text-sm font-bold mono ${(bd.net_profit || 0) >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(bd.net_profit, bd)}</span>
-                <span class="text-[11px] mono text-slate-500">EqDD ${eq}%</span>
-              </div>
-            `;
-          } else {
-            card.innerHTML = `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold mono border ${badge.cls}">${badge.label}</span><div class="text-xs text-slate-400 mt-2">ไม่มีข้อมูล</div>`;
-          }
+          const bd = appData[bestKey];
+          const bm = formatScenarioMeta(bestKey, bd);
+          const eq = Number(bd.eq_dd !== undefined ? bd.eq_dd : (bd.max_dd || 0)).toFixed(1);
+          card.onclick = () => { setScenario(bestKey); setWorkspaceTab('inspector'); };
+          card.innerHTML = `
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold mono border ${badge.cls}">${badge.label} แชมป์</span>
+              <span class="text-[10px] font-semibold ${bd.status === 'RUNNING' ? 'text-[#047857]' : 'text-[#BE123C]'}">${bd.status === 'RUNNING' ? 'รอด' : 'แตก'}</span>
+            </div>
+            <div class="text-xs font-bold text-slate-900 truncate mt-1.5">${bm.title}</div>
+            <div class="flex items-baseline justify-between mt-1">
+              <span class="text-sm font-bold mono ${(bd.net_profit || 0) >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(bd.net_profit, bd)}</span>
+              <span class="text-[11px] mono text-slate-500">EqDD ${eq}%</span>
+            </div>
+          `;
           winGrid.appendChild(card);
         });
       }
@@ -1818,29 +1814,29 @@
         const isTm = getSymbolGroup(key, d) === 'xauusd';
 
         const tr = document.createElement('tr');
-        tr.onclick = () => { setScenario(key); setWorkspaceTab('inspector'); };
-        tr.className = `cursor-pointer transition ${isSel ? 'bg-blue-50/70 font-semibold' : 'hover:bg-slate-50'}`;
+        tr.onclick = () => { setScenario(k); setWorkspaceTab('inspector'); };
+        tr.className = `cursor-pointer transition ${isSel ? 'bg-blue-50/70 font-semibold' : 'even:bg-slate-50/50 hover:bg-slate-100/70'}`;
         tr.innerHTML = `
-          <td class="py-2.5 px-3">
-            <div class="flex items-center gap-1.5">
-              <span class="text-xs font-bold text-slate-900">${meta.title}</span>
+          <td class="py-2 px-3">
+            <div class="flex items-center gap-1 flex-wrap mb-1">
               ${symBadgeHtml(key, d, 'shrink-0')}
               ${isUsd ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold mono bg-emerald-50 text-emerald-800 border border-emerald-300 shrink-0">$${Number((d && d.capital) || 100).toLocaleString('en-US')} USD</span>` : ''}
               ${meta.isLiveNow ? '<span class="px-1.5 py-0.2 rounded text-[10px] font-semibold bg-emerald-600 text-white shrink-0">ใช้อยู่ (LIVE)</span>' : ''}
             </div>
-            <div class="text-[10px] text-slate-500 truncate max-w-[260px]">${meta.subtitle}</div>
+            <div class="text-xs font-bold text-slate-900 leading-snug line-clamp-2 max-w-[360px]" title="${meta.title}">${meta.title}</div>
+            <div class="text-[10px] text-slate-500 truncate max-w-[360px] mt-0.5">${meta.subtitle}</div>
           </td>
-          <td class="py-2.5 px-2.5 text-center whitespace-nowrap">
+          <td class="py-2 px-2.5 text-center whitespace-nowrap">
             <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold mono border ${badge.cls}">${badge.label}</span>
             <div class="text-[10px] mono text-slate-500 mt-0.5">${meta.hzLabel}</div>
           </td>
-          <td class="py-2.5 px-3 text-right mono font-bold ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(r.net_profit, d)}</td>
-          <td class="py-2.5 px-2.5 text-right mono font-semibold ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtSigned(r.net_pct, 1)}%</td>
-          <td class="py-2.5 px-2.5 text-right mono ${r.avg_week >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(r.avg_week, d, showThb ? 0 : (isUsd ? 2 : 0))}</td>
-          <td class="py-2.5 px-2.5 text-right mono">${r.bal_dd.toFixed(2)}%</td>
-          <td class="py-2.5 px-2.5 text-right mono font-semibold">${r.eq_dd.toFixed(2)}%</td>
-          <td class="py-2.5 px-2.5 text-center mono">${r.daily_win_pct.toFixed(1)}%</td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+          <td class="py-2 px-3 text-right mono font-bold whitespace-nowrap tabular-nums ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneyCompact(r.net_profit, d)}</td>
+          <td class="py-2 px-2.5 text-right mono font-semibold whitespace-nowrap tabular-nums ${isPos ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtSigned(r.net_pct, 1)}%</td>
+          <td class="py-2 px-2.5 text-right mono whitespace-nowrap tabular-nums ${r.avg_week >= 0 ? 'text-[#047857]' : 'text-[#BE123C]'}">${fmtMoneySigned(r.avg_week, d, showThb ? 0 : (isUsd ? 2 : 0))}</td>
+          <td class="py-2 px-2.5 text-right mono whitespace-nowrap tabular-nums">${r.bal_dd.toFixed(2)}%</td>
+          <td class="py-2 px-2.5 text-right mono font-semibold whitespace-nowrap tabular-nums">${r.eq_dd.toFixed(2)}%</td>
+          <td class="py-2 px-2.5 text-center mono whitespace-nowrap tabular-nums">${r.daily_win_pct.toFixed(1)}%</td>
+          <td class="py-2 px-3 text-center whitespace-nowrap">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold ${m.isSafe ? 'bg-emerald-50 text-[#047857] border border-emerald-200' : 'bg-rose-50 text-[#BE123C] border border-rose-200'}">${stTxt}</span>
           </td>
         `;
@@ -1899,14 +1895,32 @@
             else renderInspector();
           }
           const now = new Date().toLocaleTimeString('th-TH');
-          updateLiveIndicator('local', now);
+          updateLiveIndicator('connected', now);
           showToast('ซิงค์ข้อมูลล่าสุดแล้ว', `อัปเดต ${Object.keys(appData).length} ชุด (${now})`);
         })
         .catch(() => location.reload());
     }
 
     function startAutoSync() {
-      updateLiveIndicator('local', '');
+      try {
+        syncEventSource = new EventSource('/events');
+        syncEventSource.onopen = () => updateLiveIndicator('connected', new Date().toLocaleTimeString('th-TH'));
+        syncEventSource.onmessage = (e) => {
+          try {
+            const payload = JSON.parse(e.data);
+            if (payload.version && payload.version !== currentVersion) {
+              currentVersion = payload.version;
+              triggerManualSync();
+            }
+          } catch {}
+        };
+        syncEventSource.onerror = () => {
+          syncEventSource.close();
+          updateLiveIndicator('local', '');
+        };
+      } catch {
+        updateLiveIndicator('local', '');
+      }
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
@@ -1915,7 +1929,7 @@
         if (!res.ok) throw new Error('HTTP ' + res.status);
         appData = await res.json();
       } catch {
-        document.getElementById('insp-title').textContent = 'โหลดข้อมูล ./all_scenarios_data.json ไม่สำเร็จ';
+        document.getElementById('insp-title').textContent = 'โหลดข้อมูลไม่สำเร็จ — เปิดผ่าน http://localhost:8090/comparison_dashboard.html';
         return;
       }
 
@@ -1943,7 +1957,7 @@
       setScenario(defaultSet);
       setWorkspaceTab('inspector');
       fetchFxRate();
-      setInterval(fetchFxRate, 3600000);
+      setInterval(fetchFxRate, 60000);
       startAutoSync();
     });
   </script>
