@@ -1,6 +1,6 @@
 # MT5 Backtest Comparison Dashboard
 
-เว็บสรุปและเปรียบเทียบผล Backtest ของพอร์ต EA ทั้งหมด (**312 ชุด**) แบบ Standalone (ไม่ต้องรัน Python Backend หรือ MT5)
+เว็บสรุปและเปรียบเทียบผล Backtest ของพอร์ต EA ทั้งหมด (**322 ชุด**) แบบ Standalone (ไม่ต้องรัน Python Backend หรือ MT5)
 
 ## ไฟล์ในโปรเจกต์
 - `index.html` — หน้า Dashboard เปรียบเทียบผล Backtest (ปฏิทินรายวัน/รายเดือน, ตารางเปรียบเทียบ, สลับแสดงผล ฿ บาท / USD / USC)
