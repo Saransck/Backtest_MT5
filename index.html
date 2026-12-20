@@ -138,10 +138,6 @@
           <svg class="w-3.5 h-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
           <span class="hidden sm:inline">ซิงค์</span>
         </button>
-        <a href="/live_monitor.html" class="px-2.5 sm:px-3 py-1.5 rounded-lg bg-[#047857] hover:bg-emerald-700 text-white text-xs font-semibold transition inline-flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
-          <span>พอร์ตสด</span>
-        </a>
       </div>
     </div>
   </header>
@@ -399,9 +395,8 @@
     </main>
   </div>
 
-  <!-- MOBILE BOTTOM NAV -->
   <nav class="fixed bottom-0 inset-x-0 z-40 md:hidden bg-white border-t border-[#DDE3EC] px-2 pt-1.5 mobile-safe-nav">
-    <div class="grid grid-cols-4 gap-1 max-w-md mx-auto text-[11px] font-semibold text-slate-600">
+    <div class="grid grid-cols-3 gap-1 max-w-md mx-auto text-[11px] font-semibold text-slate-600">
       <button onclick="document.getElementById('explorer-rail').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
         <span>เลือกชุด</span>
       </button>
@@ -411,9 +406,6 @@
       <button onclick="setWorkspaceTab('compare'); document.getElementById('workspace-anchor').scrollIntoView({behavior:'smooth'})" class="flex flex-col items-center py-1 rounded-lg hover:bg-slate-100 cursor-pointer">
         <span>ตาราง</span>
       </button>
-      <a href="/live_monitor.html" class="flex flex-col items-center py-1 rounded-lg text-[#047857] bg-emerald-50 border border-emerald-200 font-bold">
-        <span>พอร์ตสด</span>
-      </a>
     </div>
   </nav>
 
@@ -572,12 +564,12 @@
 
     async function fetchFxRate() {
       try {
-        const r = await fetch('/api/live-mt5', { cache: 'no-store' });
+        const r = await fetch('https://open.er-api.com/v6/latest/USD', { cache: 'no-store' });
         if (!r.ok) return;
         const j = await r.json();
-        if (j && j.fx && j.fx.usd_thb && Number(j.fx.usd_thb) > 10) {
-          fxUsdThb = Number(j.fx.usd_thb);
-          fxMetaText = `${j.fx.source || 'Live'} • ${j.fx.updated_at || ''}`;
+        if (j && j.rates && j.rates.THB && Number(j.rates.THB) > 10) {
+          fxUsdThb = Number(j.rates.THB);
+          fxMetaText = `ExchangeRate-API • ${new Date().toLocaleTimeString('th-TH')}`;
           updateThbButtons();
           if (showThb && Object.keys(appData).length > 0) {
             renderExplorerList();
@@ -1891,7 +1883,7 @@
 
     function triggerManualSync() {
       fetchFxRate();
-      fetch('/api/data', { cache: 'no-store' })
+      fetch('./all_scenarios_data.json', { cache: 'no-store' })
         .then(r => r.json())
         .then(data => {
           appData = data;
@@ -1903,41 +1895,23 @@
             else renderInspector();
           }
           const now = new Date().toLocaleTimeString('th-TH');
-          updateLiveIndicator('connected', now);
+          updateLiveIndicator('local', now);
           showToast('ซิงค์ข้อมูลล่าสุดแล้ว', `อัปเดต ${Object.keys(appData).length} ชุด (${now})`);
         })
         .catch(() => location.reload());
     }
 
     function startAutoSync() {
-      try {
-        syncEventSource = new EventSource('/events');
-        syncEventSource.onopen = () => updateLiveIndicator('connected', new Date().toLocaleTimeString('th-TH'));
-        syncEventSource.onmessage = (e) => {
-          try {
-            const payload = JSON.parse(e.data);
-            if (payload.version && payload.version !== currentVersion) {
-              currentVersion = payload.version;
-              triggerManualSync();
-            }
-          } catch {}
-        };
-        syncEventSource.onerror = () => {
-          syncEventSource.close();
-          updateLiveIndicator('local', '');
-        };
-      } catch {
-        updateLiveIndicator('local', '');
-      }
+      updateLiveIndicator('local', '');
     }
 
     window.addEventListener('DOMContentLoaded', async () => {
       try {
-        const res = await fetch('/api/data', { cache: 'no-store' });
+        const res = await fetch('./all_scenarios_data.json', { cache: 'no-store' });
         if (!res.ok) throw new Error('HTTP ' + res.status);
         appData = await res.json();
       } catch {
-        document.getElementById('insp-title').textContent = 'โหลดข้อมูลไม่สำเร็จ — เปิดผ่าน http://localhost:8090/comparison_dashboard.html';
+        document.getElementById('insp-title').textContent = 'โหลดไฟล์ all_scenarios_data.json ไม่สำเร็จ';
         return;
       }
 
@@ -1954,8 +1928,8 @@
         renderRailControls();
       }
       if (!defaultSet) {
-        // Default to the active 5-EA live set, else the first entry the filters show.
-        const liveMro = 'mro_tm_pair_s3_sb_r40_s4_sfr_tm1_fh18_r65_plus_gcs2R35_gcp2R10_fbv2aR25_base100_one_account_2026_d1000';
+        // Default to the active 7-EA live set, else the first entry the filters show.
+        const liveMro = 'mro_tm_pair_s3_sb_r40_frp10_evo_mod_r65_plus_gcs2R30_gcp2R15_fbv2aR20_gp2_be06R8_grc_sellR8_base100_one_account_2026_d1000';
         const filtered = getFilteredKeys();
         defaultSet = appData[liveMro] && matchesDelay(liveMro, appData[liveMro])
           ? liveMro
